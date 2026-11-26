@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balaio de Ofertas</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: prático e caloroso, ferramenta de uso diário no celular
+IDEA: fila de mensagens prontas, como um bloco de recados do terreiro
+PICTURE: os próprios cartões de oferta com foto e a mensagem pronta
+COLOUR and TYPE: índigo profundo, branco, laranja de chama de vela; Outfit + Inter
+LAYOUT: barra de topo com contador, abas, lista de cartões em uma coluna
+*/
+:root{color-scheme:light dark;--bg:light-dark(#f4f2f8,#14111f);--card:light-dark(#fff,#1f1a30);--ink:light-dark(#1b1630,#efeaff);--mute:light-dark(#615a78,#a9a1c4);--line:light-dark(#e2ddee,#332b4d);--top:#2b2350;--fogo:#e8590c;--ok:#2f9e44}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;margin:0;line-height:1.15}
+h2{font-size:18px}
+h3{font-size:15px}
+header{background:var(--top);color:#fff;padding:18px max(4vw,16px) 0;position:sticky;top:0;z-index:5}
+.topo{display:flex;align-items:center;gap:12px;justify-content:space-between;max-width:760px;margin:0 auto}
+h1{font-size:20px}
+.marca{display:flex;align-items:center;gap:10px}
+.logo{flex:none;width:40px;height:40px;border-radius:50%;background:#f4f0ff;display:grid;place-items:center;box-shadow:0 0 0 2px #ffffff26}
+.logo img{width:27px;height:auto;display:block}
+.cont{font-size:12.5px;opacity:.85;white-space:nowrap}
+.cont b{font-size:17px;color:#ffb37a}
+nav{display:flex;gap:4px;max-width:760px;margin:14px auto 0;overflow-x:auto}
+nav button{flex:none;background:none;border:0;color:#cfc6f5;font:600 14px Inter,sans-serif;padding:10px 12px;border-bottom:3px solid transparent;cursor:pointer;min-height:42px}
+nav button[aria-selected=true]{color:#fff;border-color:var(--fogo)}
+main{max-width:760px;margin:0 auto;padding:18px max(4vw,16px) 80px}
+.lista{display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid;grid-template-columns:112px minmax(0,1fr)}
+.card img{width:112px;height:100%;min-height:112px;object-fit:cover;background:var(--line)}
+.semfoto{display:grid;place-items:center;font-size:34px;background:var(--line)}
+.info{padding:12px 14px;display:grid;gap:6px}
+.nome{font-weight:600;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.precos{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
+.de{color:var(--mute);text-decoration:line-through;font-size:12.5px;white-space:nowrap}
+.por{font:700 19px Outfit,sans-serif;white-space:nowrap}
+.off{background:var(--fogo);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap}
+.meta{color:var(--mute);font-size:12px}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.btn{border:0;border-radius:11px;padding:8px 14px;font:600 13.5px Inter,sans-serif;cursor:pointer;min-height:40px;background:var(--line);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.btn.p{background:var(--fogo);color:#fff;flex:1;justify-content:center}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,nav button:focus-visible{outline:3px solid #ffb37a;outline-offset:2px}
+details.msg{grid-column:1/-1;border-top:1px solid var(--line);padding:8px 14px}
+details.msg summary{cursor:pointer;color:var(--mute);font-size:12.5px;min-height:32px;display:flex;align-items:center}
+textarea{width:100%;min-height:150px;font:15px/1.45 Inter,sans-serif;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
+.barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.barra .meta{flex:1 1 100%}
+.barra select{flex:1}
+form,.painel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:14px;margin-bottom:16px}
+label{display:grid;gap:6px;font-weight:600;font-size:13px}
+input,select{font:16px Inter,sans-serif;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.duas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:4px 4px 4px 11px;font-size:13px;background:var(--bg)}
+.chip.off2{opacity:.5}
+.chip button{border:0;background:var(--line);color:var(--ink);border-radius:99px;width:28px;height:28px;cursor:pointer;font-size:13px}
+.vazio{text-align:center;padding:48px 16px;color:var(--mute)}
+.vazio h2{font-size:18px;color:var(--ink);margin-bottom:8px}
+.aviso{font-size:12.5px;color:var(--mute);margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--top);color:#fff;border-radius:14px;padding:12px 16px;display:flex;gap:14px;align-items:center;box-shadow:0 8px 30px #0005;z-index:9;max-width:92vw}
+.toast button{background:none;border:0;color:#ffb37a;font:600 14px Inter,sans-serif;cursor:pointer;min-height:36px}
+.baixou{background:var(--ok);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap}
+.colar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;width:100%}
+.colar input{min-height:44px}
+.loja{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.loja:first-of-type{border-top:0;padding-top:0}
+.status{font-size:14px;font-weight:600}
+code{font-size:13px;word-break:break-all;background:var(--bg);padding:2px 6px;border-radius:6px}
+.modelo textarea{min-height:190px}
+.previa{white-space:pre-wrap;background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:10px;font-size:13px;margin:0}
+.uso{font-size:12px;color:var(--mute)}
+.check{display:flex;align-items:center;gap:8px;font-weight:600}
+.check input{width:22px;min-height:22px}
+.dica code{font-size:12px;white-space:nowrap;word-break:normal}
+.favs{display:grid;gap:8px}
+.fav{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:8px}
+.fav div{flex:1;display:grid}
+.fav a{color:var(--mute);font-size:12px;text-decoration:none}
+.estrela{background:#f2b705;color:#2b2350;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap}
+.erro{background:#fde8e8;color:#8a1c1c;border-radius:12px;padding:12px 14px;font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:600px){.logo{width:34px;height:34px}.logo img{width:23px}.card{grid-template-columns:88px minmax(0,1fr)}.card img{width:88px}.duas{grid-template-columns:minmax(0,1fr)}h1{font-size:18px}}
+@media(prefers-reduced-motion:no-preference){.card{animation:sobe .25s ease-out}@keyframes sobe{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="topo">
+    <div class="marca"><span class="logo"><img src="data:image/png;base64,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" alt=""></span><h1>Balaio de Ofertas</h1></div>
+    <div class="cont">postadas hoje <b id="hoje">0</b> / <span id="meta">15</span></div>
+  </div>
+  <nav role="tablist">
+    <button role="tab" data-aba="fila" aria-selected="true">Fila</button>
+    <button role="tab" data-aba="postadas" aria-selected="false">Postadas</button>
+    <button role="tab" data-aba="manual" aria-selected="false">Adicionar</button>
+    <button role="tab" data-aba="mensagens" aria-selected="false">Mensagens</button>
+    <button role="tab" data-aba="config" aria-selected="false">Ajustes</button>
+  </nav>
+</header>
+
+<main>
+  <div id="erro" class="erro" hidden></div>
+
+  <section id="entrar" hidden>
+    <form id="fEntrar">
+      <h2>Conectar ao robô</h2>
+      <p class="aviso">Só precisa fazer isso uma vez neste celular.</p>
+      <label>Código do projeto Supabase
+        <input id="eProj" placeholder="ex.: abcdxyzkqwerty" autocomplete="off" required>
+      </label>
+      <label>Senha do painel
+        <input id="eSenha" type="password" required>
+      </label>
+      <button class="btn p" type="submit">Entrar</button>
+    </form>
+  </section>
+
+  <section id="fila" hidden>
+    <div class="barra">
+      <span class="meta" id="qtd"></span>
+      <select id="fLoja" aria-label="Filtrar por loja" style="width:auto"><option value="">Todas as lojas</option><option value="mercadolivre">Mercado Livre</option><option value="shopee">Shopee</option><option value="outras">Outras</option></select>
+      <button class="btn" id="bBuscar">Buscar agora</button>
+    </div>
+    <div class="lista" id="lFila"></div>
+  </section>
+
+  <section id="postadas" hidden>
+    <div class="lista" id="lPost"></div>
+  </section>
+
+  <section id="manual" hidden>
+    <div class="painel">
+      <h2>Produtos favoritos</h2>
+      <p class="aviso">Produto que você sabe que é bom. O robô confere o preço dele em toda busca e coloca na fila com o seu link, mesmo sem desconto. Se o preço cair, ele avisa.</p>
+      <form id="fFav" style="padding:0;border:0;margin:0">
+        <label>Link do produto (Shopee ou Mercado Livre)<input id="favLink" type="url" required placeholder="https://shopee.com.br/..."></label>
+        <label>Apelido (opcional)<input id="favNome" maxlength="120" placeholder="ex.: calça de ração tactel"></label>
+        <button class="btn p" type="submit">Adicionar favorito</button>
+      </form>
+      <p class="aviso" id="favAviso" hidden></p>
+      <div class="favs" id="lFav"></div>
+    </div>
+    <form id="fManual">
+      <h2>Oferta de outra loja</h2>
+      <p class="aviso">Achou algo no Magalu, Mercado Livre ou em outra loja? Gere o seu link de afiliada lá, cole aqui e a mensagem fica pronta na fila. Link comum da Shopee vira link de afiliada sozinho.</p>
+      <label>Loja
+        <select id="mLoja"><option>Magalu</option><option>Mercado Livre</option><option>Shopee</option><option>Amazon</option><option>Outra</option></select>
+      </label>
+      <label>Nome do produto<input id="mNome" required maxlength="200"></label>
+      <div class="duas">
+        <label>Preço antigo (R$)<input id="mAntigo" inputmode="decimal" placeholder="59,90"></label>
+        <label>Preço com desconto (R$)<input id="mPreco" inputmode="decimal" required placeholder="39,90"></label>
+      </div>
+      <label>Link de afiliada<input id="mLink" type="url" required placeholder="https://"></label>
+      <label>Link da foto (opcional)<input id="mFoto" type="url" placeholder="https://"></label>
+      <button class="btn p" type="submit">Colocar na fila</button>
+    </form>
+  </section>
+
+  <section id="mensagens" hidden>
+    <div class="painel">
+      <h2>Modelos de mensagem</h2>
+      <p class="aviso dica">O painel escolhe sozinho o modelo certo para cada produto, pelas palavras. Um modelo só repete depois de <b id="diasModelo">7</b> dias. Modelo sem palavras é o geral, usado quando nenhum outro serve.</p>
+      <p class="aviso dica">No texto, use: <code>{nome}</code> <code>{de_por}</code> <code>{preco}</code> <code>{preco_antigo}</code> <code>{off}</code> <code>{desconto}</code> <code>{economia}</code> <code>{quantidade}</code> <code>{unitario}</code> <code>{meses}</code> <code>{menor_grupo}</code> <code>{emoji}</code> <code>{link}</code>. Se um valor não existir (ex.: produto que nunca foi anunciado não tem menor valor no grupo), a linha dele some sozinha.</p>
+      <button class="btn p" id="bNovoModelo" type="button">Novo modelo</button>
+    </div>
+    <div class="lista" id="lModelos"></div>
+  </section>
+
+  <section id="config" hidden>
+    <div class="painel">
+      <h2>Lojas</h2>
+      <div class="loja">
+        <h3>Mercado Livre</h3>
+        <span class="status" id="mlStatus"></span>
+        <p class="aviso" id="mlAjuda"></p>
+        <div class="acoes"><button class="btn p" id="bMlConectar" hidden>Conectar Mercado Livre</button><button class="btn" id="bMlSair" hidden>Desconectar</button></div>
+        <label>Seu código de afiliada
+          <span class="aviso" style="font-weight:400">Gere um link de qualquer produto no Gerador de Links do Mercado Livre e cole aqui. O robô copia o seu código e coloca em todas as ofertas sozinho.</span>
+          <span class="colar"><input id="mlLink" type="url" placeholder="https://meli.la/..."><button class="btn" id="bMlLink" type="button">Salvar</button></span>
+        </label>
+        <p class="aviso" id="mlCodigo"></p>
+      </div>
+      <div class="loja">
+        <h3>Shopee</h3>
+        <span class="status" id="shStatus"></span>
+      </div>
+    </div>
+    <div class="painel">
+      <h2>O que o robô procura</h2>
+      <p class="aviso">Toque no nome para pausar ou voltar uma palavra. O × apaga.</p>
+      <div class="chips" id="chips"></div>
+      <form id="fPalavra" style="padding:0;border:0;margin:0;grid-template-columns:minmax(0,1fr) auto;align-items:end">
+        <label>Nova palavra<input id="nPalavra" placeholder="ex.: vela de mel"></label>
+        <button class="btn p" type="submit">Adicionar</button>
+      </form>
+    </div>
+    <div class="painel">
+      <h2>Filtros</h2>
+      <div class="duas" id="ajustes"></div>
+      <label>Meta de posts por dia<input id="aMeta" inputmode="numeric"></label>
+    </div>
+    <div class="painel">
+      <h2>Conexão</h2>
+      <p class="aviso" id="conInfo"></p>
+      <button class="btn" id="bSair">Desconectar este celular</button>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" hidden><span id="tTxt"></span><button id="tBtn">Desfazer</button></div>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const ler = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl = (n) => 'R$ ' + Number(n).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const numBR = (s) => Number(String(s || '').replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')) || 0;
+
+let proj = ler('proj'), senha = ler('senha');
+let estado = {fila: [], postadas: [], palavras: [], ajustes: {}, lojas: {}, modelos: [], favoritos: []};
+const LOJAS = {shopee: 'Shopee', mercadolivre: 'Mercado Livre'};
+const nomeLoja = (l) => LOJAS[l] || l;
+let aba = 'fila';
+
+const icone = (o) => {
+  const t = ((o.palavra || '') + ' ' + (o.nome || '')).toLowerCase();
+  if (/vela/.test(t)) return '🕯️';
+  if (/guia|fio de conta|miçanga|colar/.test(t)) return '📿';
+  if (/erva|defumador|incenso|banho/.test(t)) return '🌿';
+  if (/esteira|palha/.test(t)) return '🌾';
+  if (/calça|camisa branca|blusa branca|bermuda|ração/.test(t)) return '🤍';
+  if (/saia|bata|ojá|roupa|vestido|turbante|pano|singu|bustiê/.test(t)) return '👗';
+  if (/imagem|estátua|orixá|preto velho|pomba|exu|cigana/.test(t)) return '🙏🏾';
+  if (/atabaque|adjá|sino/.test(t)) return '🥁';
+  return '✨';
+};
+
+// ---------- modelos de mensagem ----------
+const semAcento = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const DIA = 86400000;
+
+// quantas unidades tem o kit, lendo o nome do produto ("Kit 12 Velas", "c/ 6 unidades"...)
+function quantidade(nome) {
+  const t = semAcento(nome);
+  const m = t.match(/(\d{1,3})\s*(?:un\b|und|unid|unidades|velas|pcs|pecas|pc\b)/) || t.match(/kit\s*(?:com|c\/)?\s*(\d{1,3})\b(?!\s*dias)/) || t.match(/(?:com|c\/)\s*(\d{1,3})\b(?!\s*dias)/);
+  const n = m ? Number(m[1]) : 0;
+  return n >= 2 && n <= 500 ? n : null;
+}
+
+// uma vela por semana = 4 por mês
+function meses(q) {
+  const n = q ? Math.floor(q / 4) : 0;
+  return n < 1 ? '' : n === 1 ? '1 mês' : `${n} meses`;
+}
+
+function valores(o) {
+  const preco = Number(o.preco), antigo = Number(o.preco_antigo) > preco ? Number(o.preco_antigo) : 0;
+  const q = quantidade(o.nome);
+  const menor = o.menor_grupo ? Number(o.menor_grupo) : 0;
+  return {
+    nome: o.nome, emoji: icone(o), link: o.link,
+    preco: brl(preco),
+    preco_antigo: antigo ? brl(antigo) : '',
+    de_por: antigo ? `De ~${brl(antigo)}~ por *${brl(preco)}*` : `Por *${brl(preco)}*`,
+    desconto: o.desconto > 0 ? String(o.desconto) : '',
+    off: o.desconto > 0 ? `🔥 ${o.desconto}% OFF` : '',
+    economia: antigo ? brl(antigo - preco) : '',
+    quantidade: q ? String(q) : '',
+    unitario: q ? brl(Math.round(Math.round(preco * 100) / q) / 100) : '',
+    meses: meses(q),
+    menor_grupo: !menor ? '' : preco < menor ? `${brl(menor)} (hoje tá ainda mais barato! 🎉)` : brl(menor),
+  };
+}
+
+const OPCIONAIS = ['off']; // somem sem apagar a linha
+function montar(texto, o) {
+  const v = valores(o);
+  if (!texto.includes('{link}')) texto += '\n\n🛒 {link}';
+  const linhas = [];
+  for (const linha of texto.split('\n')) {
+    const campos = [...linha.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
+    if (campos.some((c) => !OPCIONAIS.includes(c) && !v[c])) continue; // falta valor: some a linha
+    linhas.push(linha.replace(/\{(\w+)\}/g, (_, c) => v[c] ?? '').replace(/\s+$/, ''));
+  }
+  let msg = linhas.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  if (o.baixou) msg = '📉 *Baixou de preço!*\n' + msg;
+  return msg;
+}
+
+const palavrasDo = (m) => m.palavras.split(',').map((p) => semAcento(p).trim()).filter(Boolean);
+const diasDesde = (d) => d ? (Date.now() - new Date(d).getTime()) / DIA : Infinity;
+
+// escolhe o modelo: o do tipo do produto, que não foi usado nos últimos dias, o mais "descansado" primeiro
+function escolherModelo(o) {
+  const dias = Number(estado.ajustes.dias_modelo ?? 7);
+  const ativos = estado.modelos.filter((m) => m.ativo);
+  const t = semAcento((o.palavra || '') + ' ' + o.nome);
+  // quanto maior a palavra que bateu, mais específico o modelo ("calça branca" ganha de "roupa")
+  const nota = (m) => Math.max(0, ...palavrasDo(m).filter((p) => t.includes(p)).map((p) => p.length));
+  const doTipo = ativos.filter((m) => nota(m) > 0).sort((a, b) => nota(b) - nota(a));
+  const gerais = ativos.filter((m) => !palavrasDo(m).length);
+  const livres = (lista) => lista.filter((m) => diasDesde(m.usado_em) >= dias);
+  const ordem = (lista) => [...lista].sort((a, b) => nota(b) - nota(a) ||
+    (a.usado_em || '').localeCompare(b.usado_em || '') || ((a.id + o.id) % 7) - ((b.id + o.id) % 7));
+  let aviso = '';
+  let lista = livres(doTipo);
+  if (!lista.length) lista = livres(gerais);
+  if (!lista.length) {
+    lista = doTipo.length ? doTipo : gerais;
+    if (lista.length) aviso = 'Todos os modelos desse tipo foram usados nos últimos dias. Que tal criar mais um na aba Mensagens?';
+  }
+  return {modelo: ordem(lista)[0] || null, aviso};
+}
+
+function mensagem(o) {
+  const {modelo, aviso} = escolherModelo(o);
+  const texto = modelo ? modelo.texto : '{emoji} *{nome}*\n\n{de_por} {off}\n\n🛒 Compre aqui: {link}';
+  return {texto: montar(texto, o), modelo, aviso};
+}
+
+const pontos = (o) => (o.desconto || 0) * Math.log10((o.vendas || 0) + 10) * (1 + Number(o.comissao || 0) * 5);
+
+async function api(corpo) {
+  const r = await fetch(`https://${proj}.supabase.co/functions/v1/achadinhos`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'x-senha': senha},
+    body: JSON.stringify(corpo),
+  });
+  const j = await r.json().catch(() => ({erro: 'Resposta estranha do robô (código ' + r.status + ')'}));
+  if (!r.ok || j.erro) throw new Error(j.erro || 'Erro ' + r.status);
+  return j;
+}
+
+function mostrarErro(e) {
+  $('erro').textContent = e ? 'Ops: ' + (e.message || e) : '';
+  $('erro').hidden = !e;
+}
+
+async function carregar() {
+  try {
+    const [a, b] = await Promise.all([api({acao: 'listar', status: 'nova'}), api({acao: 'listar', status: 'postada'})]);
+    estado = {fila: a.ofertas.sort((x, y) => pontos(y) - pontos(x) + (y.baixou - x.baixou) * 50), postadas: b.ofertas, palavras: a.palavras, ajustes: a.ajustes, lojas: a.lojas || {}, modelos: a.modelos || [], favoritos: a.favoritos || []};
+    mostrarErro(null);
+    desenhar();
+  } catch (e) {
+    mostrarErro(e);
+    if (/senha/i.test(e.message)) sair();
+  }
+}
+
+function cartao(o, postada) {
+  const foto = o.foto ? `<img src="${esc(o.foto)}" alt="" loading="lazy">` : `<div class="semfoto">${icone(o)}</div>`;
+  const de = o.preco_antigo && Number(o.preco_antigo) > Number(o.preco) ? `<span class="de">${esc(brl(o.preco_antigo))}</span>` : '';
+  const off = (o.desconto > 0 ? `<span class="off">${esc(o.desconto)}% OFF</span>` : '') + (o.baixou ? '<span class="baixou">📉 baixou</span>' : '') + (o.palavra === 'favorito' ? '<span class="estrela">⭐ favorito</span>' : '');
+  const meta = [nomeLoja(o.loja), o.vendas ? `${Number(o.vendas).toLocaleString('pt-BR')} vendidos` : '', o.nota ? `nota ${Number(o.nota).toFixed(1)}` : '']
+    .filter(Boolean).map(esc).join(' · ');
+  const msg = mensagem(o);
+  const mid = msg.modelo ? msg.modelo.id : '';
+  const enviar = navigator.share ? `<button class="btn p" data-enviar="${o.id}" data-modelo="${mid}">Enviar no WhatsApp</button>` : '';
+  const botoes = postada
+    ? `<button class="btn p" data-copiar="${o.id}">Copiar de novo</button><button class="btn" data-voltar="${o.id}">Voltar para a fila</button>`
+    : o.precisa_link
+      ? `<a class="btn" href="${esc(o.link)}" target="_blank" rel="noopener">Abrir e gerar meu link</a><button class="btn" data-pular="${o.id}">Pular</button>
+         <span class="colar"><input id="l${o.id}" type="url" placeholder="Cole aqui seu link de afiliada" aria-label="Seu link de afiliada"><button class="btn p" data-salvarlink="${o.id}">Salvar</button></span>`
+      : `${enviar}<button class="btn ${enviar ? '' : 'p'}" data-copiar="${o.id}" data-modelo="${mid}">Copiar</button><button class="btn" data-pular="${o.id}">Pular</button>`;
+  return `<article class="card">${foto}<div class="info">
+    <div class="nome">${esc(o.nome)}</div>
+    <div class="precos">${de}<span class="por">${esc(brl(o.preco))}</span>${off}</div>
+    <div class="meta">${meta}</div>
+    <div class="acoes">${botoes}</div></div>
+    <details class="msg"><summary>Ver ou editar a mensagem${msg.modelo && !postada ? ' · ' + esc(msg.modelo.nome) : ''}</summary>${msg.aviso && !postada ? `<p class="aviso">⚠️ ${esc(msg.aviso)}</p>` : ''}<textarea id="t${o.id}">${esc(msg.texto)}</textarea></details>
+  </article>`;
+}
+
+function desenhar() {
+  const metaDia = Number(ler('metaDia') || 15);
+  const inicio = new Date(); inicio.setHours(0, 0, 0, 0);
+  $('hoje').textContent = estado.postadas.filter((o) => new Date(o.postada_em) >= inicio).length;
+  $('meta').textContent = metaDia;
+
+  const filtro = $('fLoja').value;
+  const fila = estado.fila.filter((o) => !filtro || (filtro === 'outras' ? !LOJAS[o.loja] : o.loja === filtro));
+  $('qtd').textContent = fila.length ? `${fila.length} ofertas esperando, as melhores primeiro` : '';
+  $('lFila').innerHTML = fila.length
+    ? fila.map((o) => cartao(o, false)).join('')
+    : `<div class="vazio"><h2>Fila vazia</h2>O robô busca ofertas todo dia às 7h e às 15h. Toque em "Buscar agora" para não esperar.</div>`;
+  $('lPost').innerHTML = estado.postadas.length
+    ? estado.postadas.slice(0, 60).map((o) => cartao(o, true)).join('')
+    : `<div class="vazio"><h2>Nada postado ainda</h2>Quando você copiar uma oferta, ela aparece aqui.</div>`;
+
+  $('chips').innerHTML = estado.palavras.map((p) =>
+    `<span class="chip ${p.ativa ? '' : 'off2'}"><span data-alternar="${esc(p.palavra)}" data-ativa="${p.ativa}" style="cursor:pointer">${esc(p.palavra)}</span><button aria-label="Apagar ${esc(p.palavra)}" data-apagar="${esc(p.palavra)}">×</button></span>`
+  ).join('');
+
+  const nomes = {desconto_minimo: 'Desconto mínimo (%)', queda_minima: 'Avisar quando baixar pelo menos (%)', nota_minima: 'Nota mínima (0 a 5)', preco_maximo: 'Preço máximo (R$)', dias_para_repetir: 'Repetir produto depois de (dias)', dias_modelo: 'Repetir modelo de mensagem depois de (dias)'};
+  $('ajustes').innerHTML = Object.keys(nomes).map((k) =>
+    `<label>${nomes[k]}<input inputmode="decimal" data-ajuste="${k}" value="${esc(estado.ajustes[k] ?? '')}"></label>`).join('');
+  $('aMeta').value = metaDia;
+  $('conInfo').textContent = `Conectado ao projeto ${proj}.`;
+
+  desenharModelos();
+
+  const nomesLoja = {shopee: 'Shopee', mercadolivre: 'Mercado Livre'};
+  $('lFav').innerHTML = estado.favoritos.map((f) => `<div class="fav"><div><b>${esc(f.nome || 'Produto ' + f.item_id)}</b>
+    <a href="${esc(f.link_original)}" target="_blank" rel="noopener">${esc(nomesLoja[f.loja] || f.loja)} · ver produto</a></div>
+    <button class="btn" type="button" data-apagarfav="${f.id}">Remover</button></div>`).join('')
+    || '<p class="aviso">Nenhum favorito ainda.</p>';
+  const L2 = estado.lojas, temShopee = estado.favoritos.some((f) => f.loja === 'shopee'), temML = estado.favoritos.some((f) => f.loja === 'mercadolivre');
+  const esperando = [temShopee && !L2.shopee ? 'Shopee aprovar o seu cadastro' : '', temML && !L2.ml_conectado ? 'você conectar o Mercado Livre' : ''].filter(Boolean);
+  $('favAviso').hidden = !esperando.length;
+  $('favAviso').textContent = esperando.length ? `⏳ Os favoritos ficam guardados e o robô começa a conferir quando ${esperando.join(' e ')}.` : '';
+
+  const L = estado.lojas;
+  $('mlStatus').textContent = !L.ml_app ? '⚪ Ainda não configurado' : L.ml_conectado ? '🟢 Conectado' : '🟡 Falta conectar';
+  $('mlAjuda').innerHTML = !L.ml_app
+    ? `Crie um aplicativo grátis no Mercado Livre Developers e coloque o App ID e a Secret Key nos segredos do Supabase (ML_CLIENT_ID e ML_CLIENT_SECRET). No campo "URI de redirect" do aplicativo, cole: <code>${esc(L.ml_volta || '')}</code>`
+    : L.ml_conectado ? 'O robô já busca ofertas no Mercado Livre.' : 'Toque em Conectar e autorize com a sua conta do Mercado Livre.';
+  $('bMlConectar').hidden = !L.ml_app || L.ml_conectado;
+  $('bMlSair').hidden = !L.ml_conectado;
+  $('mlCodigo').innerHTML = L.ml_parametros
+    ? `✅ Código salvo: <code>${esc(L.ml_parametros)}</code>. Os links já saem com ele.`
+    : 'Sem código salvo: em cada oferta você abre o produto, gera o seu link e cola.';
+  $('shStatus').textContent = L.shopee ? '🟢 Conectada' : '⏳ Esperando a Shopee aprovar o seu cadastro';
+}
+
+const EXEMPLO = {id: 0, nome: 'Kit 12 Velas 7 Dias Branca', palavra: 'vela 7 dias', preco: 39.9, preco_antigo: 59.9, desconto: 33, menor_grupo: 42.9, link: 'https://meli.la/exemplo'};
+
+function usoTexto(m) {
+  const d = diasDesde(m.usado_em), lim = Number(estado.ajustes.dias_modelo ?? 7);
+  if (d === Infinity) return 'Ainda não usado';
+  const ha = d < 1 ? 'hoje' : `há ${Math.floor(d)} ${Math.floor(d) === 1 ? 'dia' : 'dias'}`;
+  return d >= lim ? `Usado ${ha} · liberado` : `Usado ${ha} · volta em ${Math.ceil(lim - d)} ${Math.ceil(lim - d) === 1 ? 'dia' : 'dias'}`;
+}
+
+function cartaoModelo(m) {
+  const k = m.id || 'novo';
+  return `<form class="painel modelo" data-form-modelo="${k}">
+    <label>Nome do modelo<input name="nome" value="${esc(m.nome)}" maxlength="80" required></label>
+    <label>Serve para (palavras separadas por vírgula, vazio = geral)<input name="palavras" value="${esc(m.palavras)}" placeholder="ex.: vela 7 dias, vela de 7 dias"></label>
+    <label>Texto<textarea name="texto" data-previa="${k}">${esc(m.texto)}</textarea></label>
+    <span class="aviso">Prévia com um produto de exemplo:</span>
+    <pre class="previa" id="pv${k}">${esc(montar(m.texto, EXEMPLO))}</pre>
+    <label class="check"><input type="checkbox" name="ativo" ${m.ativo !== false ? 'checked' : ''}> Ativo</label>
+    ${m.id ? `<span class="uso">${esc(usoTexto(m))}</span>` : ''}
+    <div class="acoes"><button class="btn p" type="submit">Salvar</button>${m.id ? `<button class="btn" type="button" data-apagarmodelo="${m.id}">Apagar</button>` : ''}</div>
+  </form>`;
+}
+
+let modeloNovo = false;
+function desenharModelos() {
+  $('diasModelo').textContent = estado.ajustes.dias_modelo ?? 7;
+  const novo = modeloNovo ? cartaoModelo({nome: '', palavras: '', texto: '{emoji} *{nome}*\n\n{de_por} {off}\nMenor valor anunciado no grupo: {menor_grupo}\n\n🛒 {link}', ativo: true}) : '';
+  const especificos = estado.modelos.filter((m) => m.palavras.trim()), gerais = estado.modelos.filter((m) => !m.palavras.trim());
+  $('lModelos').innerHTML = novo + [...especificos, ...gerais].map(cartaoModelo).join('');
+}
+
+function trocarAba(nova) {
+  aba = nova;
+  for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-selected', b.dataset.aba === nova);
+  for (const id of ['fila', 'postadas', 'manual', 'mensagens', 'config']) $(id).hidden = id !== nova;
+  window.scrollTo(0, 0);
+}
+
+let tempoToast;
+function toast(txt, desfazer) {
+  $('tTxt').textContent = txt;
+  $('tBtn').hidden = !desfazer;
+  $('tBtn').onclick = () => { $('toast').hidden = true; desfazer && desfazer(); };
+  $('toast').hidden = false;
+  clearTimeout(tempoToast);
+  tempoToast = setTimeout(() => { $('toast').hidden = true; }, 5000);
+}
+
+// Converte qualquer foto (webp, png...) em JPG de até 1080px, que o WhatsApp sempre trata como foto
+async function paraJpg(blob) {
+  try {
+    const img = await createImageBitmap(blob);
+    const escala = Math.min(1, 1080 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * escala); c.height = Math.round(img.height * escala);
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); // fundo branco no lugar do transparente
+    g.drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise((ok) => c.toBlob((b) => ok(b || blob), 'image/jpeg', 0.9));
+  } catch (e) { return blob; }
+}
+
+async function copiarTexto(txt) {
+  try { await navigator.clipboard.writeText(txt); return true; }
+  catch (e) {
+    const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select();
+    const ok = document.execCommand('copy'); t.remove(); return ok;
+  }
+}
+
+async function marcar(id, status, modelo_id) {
+  await api({acao: 'marcar', id, status, modelo_id});
+  await carregar();
+}
+
+document.addEventListener('click', async (ev) => {
+  const el = ev.target.closest('button, [data-alternar]');
+  if (!el) return;
+  try {
+    if (el.dataset.aba) return trocarAba(el.dataset.aba);
+    if (el.dataset.copiar) {
+      const id = Number(el.dataset.copiar);
+      const ok = await copiarTexto($('t' + id).value);
+      if (!ok) return toast('Não consegui copiar. Abra "Ver mensagem" e copie na mão.');
+      if (aba === 'fila') {
+        await marcar(id, 'postada', Number(el.dataset.modelo) || null);
+        toast('Copiada! Agora cole no grupo.', () => marcar(id, 'nova'));
+      } else toast('Copiada!');
+    }
+    if (el.dataset.enviar) {
+      const id = Number(el.dataset.enviar);
+      const o = estado.fila.find((x) => x.id === id);
+      const texto = $('t' + id).value;
+      await copiarTexto(texto); // se o WhatsApp não puxar o texto, é só colar
+      const pacote = {text: texto};
+      if (o.foto) {
+        try {
+          const r = await fetch(`https://${proj}.supabase.co/functions/v1/achadinhos`, {
+            method: 'POST', headers: {'Content-Type': 'application/json', 'x-senha': senha}, body: JSON.stringify({acao: 'foto', url: o.foto}),
+          });
+          const blob = r.ok ? await paraJpg(await r.blob()) : null;
+          const arq = blob && new File([blob], 'oferta.jpg', {type: 'image/jpeg'});
+          if (arq && navigator.canShare && navigator.canShare({files: [arq]})) pacote.files = [arq];
+        } catch (e) { /* sem foto, vai só o texto */ }
+      }
+      try { await navigator.share(pacote); }
+      catch (e) { if (e.name === 'AbortError') return; throw e; }
+      await marcar(id, 'postada', Number(el.dataset.modelo) || null);
+      toast('Enviada! Se a mensagem não apareceu junto da foto, é só colar.', () => marcar(id, 'nova'));
+    }
+    if (el.dataset.apagarmodelo) {
+      if (el.dataset.certeza !== '1') { el.dataset.certeza = '1'; el.textContent = 'Toque de novo para apagar'; return; }
+      await api({acao: 'modelo', apagar: true, modelo: {id: Number(el.dataset.apagarmodelo)}});
+      await carregar();
+      toast('Modelo apagado.');
+    }
+    if (el.dataset.apagarfav) {
+      if (el.dataset.certeza !== '1') { el.dataset.certeza = '1'; el.textContent = 'Toque de novo'; return; }
+      await api({acao: 'favorito', apagar: true, id: Number(el.dataset.apagarfav)});
+      await carregar();
+      toast('Favorito removido.');
+    }
+    if (el.dataset.pular) {
+      const id = Number(el.dataset.pular);
+      await marcar(id, 'ignorada');
+      toast('Oferta pulada.', () => marcar(id, 'nova'));
+    }
+    if (el.dataset.salvarlink) {
+      const id = Number(el.dataset.salvarlink);
+      await api({acao: 'link', id, link: $('l' + id).value.trim()});
+      await carregar();
+      toast('Link salvo! Agora é só copiar.');
+    }
+    if (el.dataset.voltar) { await marcar(Number(el.dataset.voltar), 'nova'); toast('Voltou para a fila.'); }
+    if (el.dataset.alternar) { await api({acao: 'palavra', palavra: el.dataset.alternar, ativa: el.dataset.ativa !== 'true'}); await carregar(); }
+    if (el.dataset.apagar) { await api({acao: 'palavra', palavra: el.dataset.apagar, apagar: true}); await carregar(); }
+  } catch (e) { mostrarErro(e); }
+});
+
+$('bBuscar').addEventListener('click', async () => {
+  const b = $('bBuscar'); b.disabled = true; b.textContent = 'Buscando… (até 1 min)';
+  try {
+    const r = await api({acao: 'buscar'});
+    await carregar();
+    toast(`${r.novas} ofertas novas` + (r.baixaram ? `, ${r.baixaram} baixaram de preço` : '') + (r.erros.length ? ` (${r.erros.length} com erro)` : ''));
+    if (r.erros.length) mostrarErro(r.erros[0]);
+  } catch (e) { mostrarErro(e); }
+  b.disabled = false; b.textContent = 'Buscar agora';
+});
+
+$('fLoja').addEventListener('change', desenhar);
+
+$('bNovoModelo').addEventListener('click', () => { modeloNovo = true; desenharModelos(); $('lModelos').querySelector('input').focus(); });
+
+$('lModelos').addEventListener('input', (ev) => {
+  const k = ev.target.dataset.previa;
+  if (k) $('pv' + k).textContent = montar(ev.target.value, EXEMPLO);
+});
+
+$('lModelos').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const f = ev.target, k = f.dataset.formModelo;
+  try {
+    await api({acao: 'modelo', modelo: {
+      id: k === 'novo' ? null : Number(k), nome: f.nome.value, palavras: f.palavras.value, texto: f.texto.value, ativo: f.ativo.checked,
+    }});
+    modeloNovo = false;
+    await carregar();
+    toast('Modelo salvo!');
+  } catch (e) { mostrarErro(e); }
+});
+
+$('bMlConectar').addEventListener('click', async () => {
+  try { const r = await api({acao: 'ml_conectar'}); window.open(r.url, '_blank'); toast('Depois de autorizar, volte aqui e puxe a página para atualizar.'); }
+  catch (e) { mostrarErro(e); }
+});
+$('bMlSair').addEventListener('click', async () => {
+  try { await api({acao: 'ml_desconectar'}); await carregar(); } catch (e) { mostrarErro(e); }
+});
+$('bMlLink').addEventListener('click', async () => {
+  try {
+    const r = await api({acao: 'ml_codigo', link: $('mlLink').value.trim()});
+    $('mlLink').value = '';
+    await carregar();
+    toast(r.parametros ? 'Código salvo! Teste postando uma oferta e veja se o clique aparece na Central de Afiliados.' : 'Código apagado.');
+  } catch (e) { mostrarErro(e); }
+});
+
+$('fFav').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  try {
+    await api({acao: 'favorito', link: $('favLink').value.trim(), nome: $('favNome').value.trim()});
+    ev.target.reset();
+    await carregar();
+    toast('Favorito adicionado! ⭐');
+  } catch (e) { mostrarErro(e); }
+});
+
+$('fManual').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  try {
+    await api({acao: 'manual', oferta: {
+      loja: $('mLoja').value, nome: $('mNome').value.trim(), preco: numBR($('mPreco').value),
+      preco_antigo: numBR($('mAntigo').value), link: $('mLink').value.trim(), foto: $('mFoto').value.trim(),
+    }});
+    ev.target.reset();
+    await carregar();
+    trocarAba('fila');
+    toast('Oferta na fila!');
+  } catch (e) { mostrarErro(e); }
+});
+
+$('fPalavra').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const p = $('nPalavra').value.trim();
+  if (!p) return;
+  try { await api({acao: 'palavra', palavra: p}); $('nPalavra').value = ''; await carregar(); } catch (e) { mostrarErro(e); }
+});
+
+document.addEventListener('change', async (ev) => {
+  const k = ev.target.dataset && ev.target.dataset.ajuste;
+  if (k) { try { await api({acao: 'ajuste', chave: k, valor: numBR(ev.target.value)}); toast('Filtro salvo.'); } catch (e) { mostrarErro(e); } }
+  if (ev.target.id === 'aMeta') { guardar('metaDia', String(Math.max(1, numBR(ev.target.value)))); desenhar(); }
+});
+
+$('fEntrar').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  proj = $('eProj').value.trim().replace(/^https?:\/\//, '').replace(/\.supabase\.co.*$/, '');
+  senha = $('eSenha').value;
+  guardar('proj', proj); guardar('senha', senha);
+  iniciar();
+});
+
+function sair() {
+  guardar('proj', ''); guardar('senha', '');
+  proj = senha = null;
+  iniciar();
+}
+$('bSair').addEventListener('click', sair);
+
+function iniciar() {
+  const ok = proj && senha;
+  document.querySelector('nav').hidden = !ok;
+  $('entrar').hidden = !!ok;
+  if (ok) { trocarAba('fila'); carregar(); }
+  else for (const id of ['fila', 'postadas', 'manual', 'mensagens', 'config']) $(id).hidden = true;
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && proj && senha) carregar(); });
+iniciar();
+}
+</script>
+</body>
+</html>
