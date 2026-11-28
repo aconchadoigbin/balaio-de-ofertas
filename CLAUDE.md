@@ -37,12 +37,12 @@ monta mensagens prontas com o link de afiliada.
 - **Robô:** edite `supabase/functions/achadinhos/index.ts` e publique pelo conector do Supabase.
   A função precisa ficar com **verificação de JWT desligada** (`verify_jwt = false`), senão o painel e o
   agendamento recebem 401.
+- O conector do Supabase já está ligado na conta dela: use `apply_migration`/`execute_sql` e
+  `deploy_edge_function` (sempre com `verify_jwt: false`).
 - Sem o conector, a dona cola o SQL no SQL Editor e o código da função no editor da Edge Function (aba Code → Deploy).
 
 ## Pendente
 
-- Aplicar `supabase/sql/6_atualizacao.sql` (coluna `obs` nos favoritos) e publicar a versão atual do robô
-  (ações `favorito_obs` e `favorito_agora`). O painel já usa essas ações.
 - Conectar o Mercado Livre quando a aplicação for aprovada (URI de redirect:
   `https://zngrklaitdhrnqfgmgso.supabase.co/functions/v1/achadinhos/ml-callback`).
 
