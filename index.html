@@ -308,6 +308,14 @@ function valores(o) {
   };
 }
 
+// "ibá"/"iba" vira "igbá" (mantém maiúscula e plural; não mexe em links)
+function corrigirIgba(texto) {
+  return texto.split(/(\s+)/).map((pedaco) => /^https?:\/\//.test(pedaco) ? pedaco
+    : pedaco.replace(/(?<![\p{L}\p{N}])([Ii])([Bb])([AaÁá])([Ss]?)(?![\p{L}\p{N}])/gu, (_, i, b, a, s) =>
+        (i === 'I' && b === 'B' ? 'IGBÁ' : (i === 'I' ? 'Igbá' : 'igbá')) + (s ? (s === 'S' ? 'S' : 's') : ''))
+  ).join('');
+}
+
 const OPCIONAIS = ['off']; // somem sem apagar a linha
 function montar(texto, o) {
   const v = valores(o);
@@ -323,7 +331,7 @@ function montar(texto, o) {
     if (campos.some((c) => !OPCIONAIS.includes(c) && !v[c])) continue; // falta valor: some a linha
     linhas.push(linha.replace(/\{(\w+)\}/g, (_, c) => v[c] ?? '').replace(/\s+$/, ''));
   }
-  let msg = linhas.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  let msg = corrigirIgba(linhas.join('\n').replace(/\n{3,}/g, '\n\n').trim());
   if (o.baixou) msg = '📉 *Baixou de preço!*\n' + msg;
   return msg;
 }
