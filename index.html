@@ -83,8 +83,12 @@ code{font-size:13px;word-break:break-all;background:var(--bg);padding:2px 6px;bo
 .check input{width:22px;min-height:22px}
 .dica code{font-size:12px;white-space:nowrap;word-break:normal}
 .favs{display:grid;gap:8px}
-.fav{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:8px}
-.fav div{flex:1;display:grid}
+.fav{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.favtopo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.favtopo>div:first-child{flex:1;display:grid;min-width:160px}
+.fav .acoes{margin:0}
+.obs summary{cursor:pointer;color:var(--mute);font-size:12.5px}
+.obs textarea{min-height:90px;margin-top:6px}
 .fav a{color:var(--mute);font-size:12px;text-decoration:none}
 .estrela{background:#f2b705;color:#2b2350;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap}
 .varia{background:var(--line);color:var(--ink);border-radius:99px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap}
@@ -175,7 +179,7 @@ code{font-size:13px;word-break:break-all;background:var(--bg);padding:2px 6px;bo
     <div class="painel">
       <h2>Modelos de mensagem</h2>
       <p class="aviso dica">O painel escolhe sozinho o modelo certo para cada produto, pelas palavras. Um modelo só repete depois de <b id="diasModelo">7</b> dias. Modelo sem palavras é o geral, usado quando nenhum outro serve. Uma palavra com tracinho na frente exclui: <code>guia, -porta guia</code> serve pra guia, mas não pra porta-guia.</p>
-      <p class="aviso dica">No texto, use: <code>{nome}</code> <code>{de_por}</code> <code>{preco}</code> <code>{preco_antigo}</code> <code>{off}</code> <code>{desconto}</code> <code>{economia}</code> <code>{quantidade}</code> <code>{unitario}</code> <code>{meses}</code> <code>{menor_grupo}</code> <code>{emoji}</code> <code>{link}</code>. Se um valor não existir (ex.: produto que nunca foi anunciado não tem menor valor no grupo), a linha dele some sozinha.</p>
+      <p class="aviso dica">No texto, use: <code>{nome}</code> <code>{de_por}</code> <code>{preco}</code> <code>{preco_antigo}</code> <code>{off}</code> <code>{desconto}</code> <code>{economia}</code> <code>{quantidade}</code> <code>{unitario}</code> <code>{meses}</code> <code>{menor_grupo}</code> <code>{opiniao}</code> <code>{emoji}</code> <code>{link}</code>. Se um valor não existir (ex.: produto que nunca foi anunciado não tem menor valor no grupo), a linha dele some sozinha.</p>
       <button class="btn p" id="bNovoModelo" type="button">Novo modelo</button>
     </div>
     <div class="lista" id="lModelos"></div>
@@ -305,6 +309,7 @@ function valores(o) {
     unitario: q ? brl(Math.round(Math.round(preco * 100) / q) / 100) : '',
     meses: meses(q),
     menor_grupo: !menor ? '' : preco < menor ? `${brl(menor)} (hoje tá ainda mais barato! 🎉)` : brl(menor),
+    opiniao: opiniao(o),
   };
 }
 
@@ -316,11 +321,32 @@ function corrigirIgba(texto) {
   ).join('');
 }
 
+// ---------- suas observações dos favoritos ----------
+const linhasObs = (t) => String(t || '').split('\n').map((l) => l.trim().replace(/^[-•*]\s*/, '')).filter(Boolean);
+const ABERTURAS = ['💬 Minha opinião:', '💬 Já usei e digo:', '💬 Palavra de quem conhece:', '💬 O que eu acho:',
+  '💬 Opinião sincera:', '💬 Testado e aprovado por mim:', '💬 Dica de quem tem:', '💬 Pode confiar:'];
+// escolhe uma (às vezes duas) das suas opiniões e uma abertura; muda a cada dia e a cada produto
+function opiniao(o) {
+  const fav = estado.favoritos.find((f) => f.loja === o.loja && f.item_id === o.item_id);
+  const ls = linhasObs(fav && fav.obs);
+  if (!ls.length) return '';
+  const semente = Math.floor(Date.now() / 86400000) + [...String(o.item_id)].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const a = ls[semente % ls.length];
+  const b = ls.length > 2 && semente % 3 === 0 ? ls[(semente + 1) % ls.length] : '';
+  const frase = (t) => { t = t.replace(/[.!]+$/, ''); return t.charAt(0).toUpperCase() + t.slice(1) + '.'; };
+  return `${ABERTURAS[semente % ABERTURAS.length]} _${frase(a)}${b ? ' ' + frase(b) : ''}_`;
+}
+
 const OPCIONAIS = ['off']; // somem sem apagar a linha
 function montar(texto, o) {
   const v = valores(o);
   if (!texto.includes('{link}')) texto += '\n\n🛒 {link}';
   // modelo sem o valor por unidade: coloca "Sai a R$ X cada" logo depois da linha do preço (só quando o kit tem quantidade)
+  // favorito com observações: coloca a sua opinião logo depois do nome do produto
+  if (!texto.includes('{opiniao}') && v.opiniao) {
+    const ls = texto.split('\n'), i = ls.findIndex((l) => l.includes('{nome}'));
+    if (i >= 0) { ls.splice(i + 1, 0, '', '{opiniao}', ''); texto = ls.join('\n'); }
+  }
   if (!texto.includes('{unitario}') && v.unitario) {
     const ls = texto.split('\n'), i = ls.findIndex((l) => /\{(de_por|preco)\}/.test(l));
     if (i >= 0) { ls.splice(i + 1, 0, 'Sai a {unitario} cada'); texto = ls.join('\n'); }
@@ -418,7 +444,7 @@ function cartao(o, postada) {
       ? `<a class="btn" href="${esc(o.link)}" target="_blank" rel="noopener">Abrir e gerar meu link</a><button class="btn" data-pular="${o.id}">Pular</button>
          <span class="colar"><input id="l${o.id}" type="url" placeholder="Cole aqui seu link de afiliada" aria-label="Seu link de afiliada"><button class="btn p" data-salvarlink="${o.id}">Salvar</button></span>`
       : `${enviar}<button class="btn ${enviar ? '' : 'p'}" data-copiar="${o.id}" data-modelo="${mid}">Copiar</button><button class="btn" data-pular="${o.id}">Pular</button>`;
-  return `<article class="card">${foto}<div class="info">
+  return `<article class="card" id="c${o.id}">${foto}<div class="info">
     <div class="nome">${esc(o.nome)}</div>
     <div class="precos">${de}<span class="por">${esc(brl(o.preco))}</span>${off}</div>
     <div class="meta">${meta}</div>
@@ -466,9 +492,12 @@ function desenhar() {
   desenharModelos();
 
   const nomesLoja = {shopee: 'Shopee', mercadolivre: 'Mercado Livre'};
-  $('lFav').innerHTML = estado.favoritos.map((f) => `<div class="fav"><div><b>${esc(f.nome || 'Produto ' + f.item_id)}</b>
+  $('lFav').innerHTML = estado.favoritos.map((f) => `<div class="fav"><div class="favtopo"><div><b>${esc(f.nome || 'Produto ' + f.item_id)}</b>
     <a href="${esc(f.link_original)}" target="_blank" rel="noopener">${esc(nomesLoja[f.loja] || f.loja)} · ver produto</a></div>
-    <button class="btn" type="button" data-apagarfav="${f.id}">Remover</button></div>`).join('')
+    <div class="acoes"><button class="btn p" type="button" data-gerarfav="${f.id}">Gerar mensagem</button><button class="btn" type="button" data-apagarfav="${f.id}">Remover</button></div></div>
+    <details class="obs"${f.obs ? '' : ''}><summary>${f.obs ? '💬 Minhas observações (' + linhasObs(f.obs).length + ')' : '💬 Escrever minhas observações'}</summary>
+      <textarea id="obs${f.id}" data-obsfav="${f.id}" placeholder="Uma opinião por linha, com as suas palavras. Ex.:&#10;a quartinha é pesada e bem acabada&#10;o azul é mais bonito que na foto">${esc(f.obs || '')}</textarea>
+      <span class="aviso" id="obsok${f.id}"></span></details></div>`).join('')
     || '<p class="aviso">Nenhum favorito ainda.</p>';
   const L2 = estado.lojas, temShopee = estado.favoritos.some((f) => f.loja === 'shopee'), temML = estado.favoritos.some((f) => f.loja === 'mercadolivre');
   const esperando = [temShopee && !L2.shopee ? 'Shopee aprovar o seu cadastro' : '', temML && !L2.ml_conectado ? 'você conectar o Mercado Livre' : ''].filter(Boolean);
@@ -604,6 +633,21 @@ document.addEventListener('click', async (ev) => {
       await carregar();
       toast('Modelo apagado.');
     }
+    if (el.dataset.gerarfav) {
+      const id = Number(el.dataset.gerarfav);
+      const obs = $('obs' + id);
+      if (obs && obs.value.trim() !== (estado.favoritos.find((f) => f.id === id)?.obs || '').trim()) await salvarObs(id, obs.value);
+      el.disabled = true; el.textContent = 'Buscando…';
+      try {
+        const r = await api({acao: 'favorito_agora', id});
+        await carregar();
+        $('qFila').value = ''; $('fLoja').value = ''; desenhar();
+        trocarAba('fila');
+        const card = r.oferta && $('c' + r.oferta.id);
+        if (card) { card.querySelector('details').open = true; card.scrollIntoView({block: 'start'}); }
+        toast('Mensagem pronta! Confere e envia.');
+      } finally { el.disabled = false; el.textContent = 'Gerar mensagem'; }
+    }
     if (el.dataset.apagarfav) {
       if (el.dataset.certeza !== '1') { el.dataset.certeza = '1'; el.textContent = 'Toque de novo'; return; }
       await api({acao: 'favorito', apagar: true, id: Number(el.dataset.apagarfav)});
@@ -687,6 +731,19 @@ $('bMlLink').addEventListener('click', async () => {
     await carregar();
     toast(r.parametros ? 'Código salvo! Teste postando uma oferta e veja se o clique aparece na Central de Afiliados.' : 'Código apagado.');
   } catch (e) { mostrarErro(e); }
+});
+
+async function salvarObs(id, texto) {
+  await api({acao: 'favorito_obs', id, obs: texto});
+  const f = estado.favoritos.find((x) => x.id === id);
+  if (f) f.obs = texto.trim() || null;
+  const ok = $('obsok' + id); if (ok) ok.textContent = '✓ Salvo';
+}
+// salva as observações quando você sai do campo
+$('lFav').addEventListener('change', async (ev) => {
+  const id = Number(ev.target.dataset.obsfav);
+  if (!id) return;
+  try { await salvarObs(id, ev.target.value); } catch (e) { mostrarErro(e); }
 });
 
 $('fFav').addEventListener('submit', async (ev) => {
