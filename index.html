@@ -88,6 +88,7 @@ code{font-size:13px;word-break:break-all;background:var(--bg);padding:2px 6px;bo
 .fav a{color:var(--mute);font-size:12px;text-decoration:none}
 .estrela{background:#f2b705;color:#2b2350;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap}
 .varia{background:var(--line);color:var(--ink);border-radius:99px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap}
+.procura{flex:1 1 100%}
 .erro{background:#fde8e8;color:#8a1c1c;border-radius:12px;padding:12px 14px;font-size:13px}
 [hidden]{display:none!important}
 @media(max-width:600px){.logo{width:34px;height:34px}.logo img{width:23px}.card{grid-template-columns:88px minmax(0,1fr)}.card img{width:88px}.duas{grid-template-columns:minmax(0,1fr)}h1{font-size:18px}}
@@ -128,14 +129,16 @@ code{font-size:13px;word-break:break-all;background:var(--bg);padding:2px 6px;bo
 
   <section id="fila" hidden>
     <div class="barra">
+      <input id="qFila" type="search" class="procura" placeholder="🔍 Procurar na fila (ex.: vela, guia, saia branca)" aria-label="Procurar na fila" autocomplete="off">
       <span class="meta" id="qtd"></span>
       <select id="fLoja" aria-label="Filtrar por loja" style="width:auto"><option value="">Todas as lojas</option><option value="mercadolivre">Mercado Livre</option><option value="shopee">Shopee</option><option value="outras">Outras</option></select>
-      <button class="btn" id="bBuscar">Buscar agora</button>
+      <button class="btn" id="bBuscar">Buscar novas</button>
     </div>
     <div class="lista" id="lFila"></div>
   </section>
 
   <section id="postadas" hidden>
+    <div class="barra"><input id="qPost" type="search" class="procura" placeholder="🔍 Procurar nas postadas" aria-label="Procurar nas postadas" autocomplete="off"><span class="meta" id="qtdPost"></span></div>
     <div class="lista" id="lPost"></div>
   </section>
 
@@ -419,13 +422,20 @@ function desenhar() {
   $('meta').textContent = metaDia;
 
   const filtro = $('fLoja').value;
-  const fila = estado.fila.filter((o) => !filtro || (filtro === 'outras' ? !LOJAS[o.loja] : o.loja === filtro));
-  $('qtd').textContent = fila.length ? `${fila.length} ofertas esperando, as melhores primeiro` : '';
+  const qf = $('qFila').value.trim(), qp = $('qPost').value.trim();
+  const fila = estado.fila.filter((o) => (!filtro || (filtro === 'outras' ? !LOJAS[o.loja] : o.loja === filtro)) && combina(o, qf));
+  $('qtd').textContent = qf
+    ? `${fila.length} ${fila.length === 1 ? 'oferta encontrada' : 'ofertas encontradas'} para "${qf}"`
+    : fila.length ? `${fila.length} ofertas esperando, as melhores primeiro` : '';
   $('lFila').innerHTML = fila.length
     ? fila.map((o) => cartao(o, false)).join('')
-    : `<div class="vazio"><h2>Fila vazia</h2>O robô busca ofertas todo dia às 7h e às 15h. Toque em "Buscar agora" para não esperar.</div>`;
-  $('lPost').innerHTML = estado.postadas.length
-    ? estado.postadas.slice(0, 60).map((o) => cartao(o, true)).join('')
+    : qf ? `<div class="vazio"><h2>Nada com "${esc(qf)}"</h2>Tente outra palavra ou apague a busca.</div>`
+    : `<div class="vazio"><h2>Fila vazia</h2>O robô busca ofertas todo dia às 7h e às 15h. Toque em "Buscar novas" para não esperar.</div>`;
+  const post = estado.postadas.filter((o) => combina(o, qp));
+  $('qtdPost').textContent = qp ? `${post.length} encontradas para "${qp}"` : '';
+  $('lPost').innerHTML = post.length
+    ? post.slice(0, qp ? 200 : 60).map((o) => cartao(o, true)).join('')
+    : qp ? `<div class="vazio"><h2>Nada com "${esc(qp)}"</h2>Tente outra palavra ou apague a busca.</div>`
     : `<div class="vazio"><h2>Nada postado ainda</h2>Quando você copiar uma oferta, ela aparece aqui.</div>`;
 
   $('chips').innerHTML = estado.palavras.map((p) =>
@@ -615,10 +625,21 @@ $('bBuscar').addEventListener('click', async () => {
       + (r.continua ? `. Faltaram ${r.faltam} buscas: o robô continua sozinho, atualize daqui a uns minutos.` : ''));
     if (r.erros.length) mostrarErro(r.erros[0]);
   } catch (e) { mostrarErro(e); }
-  b.disabled = false; b.textContent = 'Buscar agora';
+  b.disabled = false; b.textContent = 'Buscar novas';
 });
 
 $('fLoja').addEventListener('change', desenhar);
+
+// procurar: cada palavra digitada tem que aparecer no nome (sem ligar pra acento, maiúscula ou plural)
+function combina(o, q) {
+  if (!q) return true;
+  const alvo = singular(semAcento(o.nome + ' ' + (o.palavra || '') + ' ' + nomeLoja(o.loja)));
+  return singular(semAcento(q)).split(/\s+/).filter(Boolean).every((w) => alvo.includes(w));
+}
+let tempoBusca;
+for (const id of ['qFila', 'qPost']) {
+  $(id).addEventListener('input', () => { clearTimeout(tempoBusca); tempoBusca = setTimeout(desenhar, 150); });
+}
 
 $('bNovoModelo').addEventListener('click', () => { modeloNovo = true; desenharModelos(); $('lModelos').querySelector('input').focus(); });
 
