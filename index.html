@@ -206,6 +206,15 @@ code{font-size:13px;word-break:break-all;background:var(--bg);padding:2px 6px;bo
       </form>
     </div>
     <div class="painel">
+      <h2>Palavras proibidas</h2>
+      <p class="aviso">Produto com qualquer uma dessas palavras no nome é ignorado pelo robô. Ao adicionar uma, o que já estava na fila com ela sai também. O × apaga.</p>
+      <div class="chips" id="chipsBloq"></div>
+      <form id="fBloq" style="padding:0;border:0;margin:0;grid-template-columns:minmax(0,1fr) auto;align-items:end">
+        <label>Nova palavra proibida<input id="nBloq" placeholder="ex.: whisky"></label>
+        <button class="btn p" type="submit">Proibir</button>
+      </form>
+    </div>
+    <div class="painel">
       <h2>Filtros</h2>
       <div class="duas" id="ajustes"></div>
       <label>Meta de posts por dia<input id="aMeta" inputmode="numeric"></label>
@@ -229,7 +238,7 @@ const brl = (n) => 'R$ ' + Number(n).toLocaleString('pt-BR', {minimumFractionDig
 const numBR = (s) => Number(String(s || '').replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')) || 0;
 
 let proj = ler('proj'), senha = ler('senha');
-let estado = {fila: [], postadas: [], palavras: [], ajustes: {}, lojas: {}, modelos: [], favoritos: []};
+let estado = {fila: [], postadas: [], palavras: [], ajustes: {}, lojas: {}, modelos: [], favoritos: [], bloqueadas: []};
 const LOJAS = {shopee: 'Shopee', mercadolivre: 'Mercado Livre'};
 const nomeLoja = (l) => LOJAS[l] || l;
 let aba = 'fila';
@@ -351,7 +360,7 @@ function mostrarErro(e) {
 async function carregar() {
   try {
     const [a, b] = await Promise.all([api({acao: 'listar', status: 'nova'}), api({acao: 'listar', status: 'postada'})]);
-    estado = {fila: a.ofertas.sort((x, y) => pontos(y) - pontos(x) + (y.baixou - x.baixou) * 50), postadas: b.ofertas, palavras: a.palavras, ajustes: a.ajustes, lojas: a.lojas || {}, modelos: a.modelos || [], favoritos: a.favoritos || []};
+    estado = {fila: a.ofertas.sort((x, y) => pontos(y) - pontos(x) + (y.baixou - x.baixou) * 50), postadas: b.ofertas, palavras: a.palavras, ajustes: a.ajustes, lojas: a.lojas || {}, modelos: a.modelos || [], favoritos: a.favoritos || [], bloqueadas: a.bloqueadas || []};
     mostrarErro(null);
     desenhar();
   } catch (e) {
@@ -403,6 +412,9 @@ function desenhar() {
   $('chips').innerHTML = estado.palavras.map((p) =>
     `<span class="chip ${p.ativa ? '' : 'off2'}"><span data-alternar="${esc(p.palavra)}" data-ativa="${p.ativa}" style="cursor:pointer">${esc(p.palavra)}</span><button aria-label="Apagar ${esc(p.palavra)}" data-apagar="${esc(p.palavra)}">×</button></span>`
   ).join('');
+
+  $('chipsBloq').innerHTML = estado.bloqueadas.map((p) =>
+    `<span class="chip">${esc(p)}<button aria-label="Liberar ${esc(p)}" data-desbloq="${esc(p)}">×</button></span>`).join('') || '<span class="aviso">Nenhuma.</span>';
 
   const nomes = {desconto_minimo: 'Desconto mínimo (%)', queda_minima: 'Avisar quando baixar pelo menos (%)', nota_minima: 'Nota mínima (0 a 5)', preco_maximo: 'Preço máximo (R$)', dias_para_repetir: 'Repetir produto depois de (dias)', dias_modelo: 'Repetir modelo de mensagem depois de (dias)'};
   $('ajustes').innerHTML = Object.keys(nomes).map((k) =>
@@ -570,6 +582,7 @@ document.addEventListener('click', async (ev) => {
     }
     if (el.dataset.voltar) { await marcar(Number(el.dataset.voltar), 'nova'); toast('Voltou para a fila.'); }
     if (el.dataset.alternar) { await api({acao: 'palavra', palavra: el.dataset.alternar, ativa: el.dataset.ativa !== 'true'}); await carregar(); }
+    if (el.dataset.desbloq) { await api({acao: 'bloqueio', palavra: el.dataset.desbloq, apagar: true}); await carregar(); }
     if (el.dataset.apagar) { await api({acao: 'palavra', palavra: el.dataset.apagar, apagar: true}); await carregar(); }
   } catch (e) { mostrarErro(e); }
 });
@@ -579,7 +592,8 @@ $('bBuscar').addEventListener('click', async () => {
   try {
     const r = await api({acao: 'buscar'});
     await carregar();
-    toast(`${r.novas} ofertas novas` + (r.baixaram ? `, ${r.baixaram} baixaram de preço` : '') + (r.erros.length ? ` (${r.erros.length} com erro)` : ''));
+    toast(`${r.novas} ofertas novas` + (r.baixaram ? `, ${r.baixaram} baixaram de preço` : '') + (r.erros.length ? ` (${r.erros.length} com erro)` : '')
+      + (r.continua ? `. Faltaram ${r.faltam} buscas: o robô continua sozinho, atualize daqui a uns minutos.` : ''));
     if (r.erros.length) mostrarErro(r.erros[0]);
   } catch (e) { mostrarErro(e); }
   b.disabled = false; b.textContent = 'Buscar agora';
@@ -645,6 +659,13 @@ $('fManual').addEventListener('submit', async (ev) => {
     trocarAba('fila');
     toast('Oferta na fila!');
   } catch (e) { mostrarErro(e); }
+});
+
+$('fBloq').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const p = $('nBloq').value.trim();
+  if (!p) return;
+  try { await api({acao: 'bloqueio', palavra: p}); $('nBloq').value = ''; await carregar(); toast(`"${p}" proibida.`); } catch (e) { mostrarErro(e); }
 });
 
 $('fPalavra').addEventListener('submit', async (ev) => {
