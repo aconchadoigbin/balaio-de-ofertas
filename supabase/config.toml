@@ -1,0 +1,6 @@
+# Configuração usada pela CLI do Supabase ao publicar a função.
+project_id = "zngrklaitdhrnqfgmgso"
+
+[functions.achadinhos]
+# O painel e o agendamento chamam a função sem JWT (a proteção é a senha do painel).
+verify_jwt = false
