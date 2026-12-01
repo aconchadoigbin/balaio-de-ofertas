@@ -53,3 +53,7 @@ monta mensagens prontas com o link de afiliada.
 - Anúncios com variações (kit de 10, 20, 50...) mostram "A partir de" e não calculam valor por unidade.
 - As mensagens sempre escrevem "igbá" no lugar de "ibá"/"iba".
 - Palavras proibidas ficam na tabela `bloqueadas` e se editam no painel (Ajustes).
+- "Remover" na fila grava o produto em `removidos`; o robô ignora esses itens (`processar`). Ajustes tem "Trazer de volta".
+- Texto inicial + variações ficam em `favoritos.textos` e `ofertas.textos` (lista). As variações são geradas no painel
+  por regras (sinônimos com concordância, aberturas, ordem das frases), não por IA; ela revisa antes de salvar.
+- Postadas: o robô devolve `preco_postado`/`preco_atual` (tabela `acompanhados`) e o painel filtra Baixou/Subiu/Igual.

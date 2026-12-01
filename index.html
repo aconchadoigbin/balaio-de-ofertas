@@ -102,6 +102,11 @@ code{font-size:13px;word-break:break-all;background:var(--bg);padding:2px 6px;bo
 .mudou.igual,.mudou.sem{background:var(--line);color:var(--mute);font-weight:400}
 .ver{color:var(--fogo);font-weight:600;text-decoration:none;white-space:nowrap}
 .ver:hover,.ver:focus-visible{text-decoration:underline}
+.textos{display:grid;gap:10px;margin-top:8px}
+.textos textarea{min-height:80px}
+.textos .variacoes{min-height:170px}
+.removido{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:8px}
+.removido span{flex:1}
 .erro{background:#fde8e8;color:#8a1c1c;border-radius:12px;padding:12px 14px;font-size:13px}
 [hidden]{display:none!important}
 @media(max-width:600px){.logo{width:34px;height:34px}.logo img{width:23px}.card{grid-template-columns:88px minmax(0,1fr)}.card img{width:88px}.duas{grid-template-columns:minmax(0,1fr)}h1{font-size:18px}}
@@ -182,6 +187,7 @@ code{font-size:13px;word-break:break-all;background:var(--bg);padding:2px 6px;bo
       </div>
       <label>Link de afiliada<input id="mLink" type="url" required placeholder="https://"></label>
       <label>Link da foto (opcional)<input id="mFoto" type="url" placeholder="https://"></label>
+      <details class="obs"><summary>📝 Sugerir texto inicial (opcional)</summary><div class="textos" id="mTextos"></div></details>
       <button class="btn p" type="submit">Colocar na fila</button>
     </form>
   </section>
@@ -190,7 +196,7 @@ code{font-size:13px;word-break:break-all;background:var(--bg);padding:2px 6px;bo
     <div class="painel">
       <h2>Modelos de mensagem</h2>
       <p class="aviso dica">O painel escolhe sozinho o modelo certo para cada produto, pelas palavras. Um modelo só repete depois de <b id="diasModelo">7</b> dias. Modelo sem palavras é o geral, usado quando nenhum outro serve. Uma palavra com tracinho na frente exclui: <code>guia, -porta guia</code> serve pra guia, mas não pra porta-guia.</p>
-      <p class="aviso dica">No texto, use: <code>{nome}</code> <code>{de_por}</code> <code>{preco}</code> <code>{preco_antigo}</code> <code>{off}</code> <code>{desconto}</code> <code>{economia}</code> <code>{quantidade}</code> <code>{unitario}</code> <code>{meses}</code> <code>{menor_grupo}</code> <code>{opiniao}</code> <code>{historico}</code> <code>{emoji}</code> <code>{link}</code>. Se um valor não existir (ex.: produto que nunca foi anunciado não tem menor valor no grupo), a linha dele some sozinha.</p>
+      <p class="aviso dica">No texto, use: <code>{nome}</code> <code>{de_por}</code> <code>{preco}</code> <code>{preco_antigo}</code> <code>{off}</code> <code>{desconto}</code> <code>{economia}</code> <code>{quantidade}</code> <code>{unitario}</code> <code>{meses}</code> <code>{menor_grupo}</code> <code>{texto}</code> <code>{opiniao}</code> <code>{historico}</code> <code>{emoji}</code> <code>{link}</code>. Se um valor não existir (ex.: produto que nunca foi anunciado não tem menor valor no grupo), a linha dele some sozinha.</p>
       <button class="btn p" id="bNovoModelo" type="button">Novo modelo</button>
     </div>
     <div class="lista" id="lModelos"></div>
@@ -225,6 +231,11 @@ code{font-size:13px;word-break:break-all;background:var(--bg);padding:2px 6px;bo
       </form>
     </div>
     <div class="painel">
+      <h2>Produtos removidos</h2>
+      <p class="aviso">Produtos que você tirou da fila com "Remover". O robô nunca mais traz eles, a não ser que você toque em Trazer de volta.</p>
+      <div id="lRemovidos"></div>
+    </div>
+    <div class="painel">
       <h2>Palavras proibidas</h2>
       <p class="aviso">Produto com qualquer uma dessas palavras no nome é ignorado pelo robô. Ao adicionar uma, o que já estava na fila com ela sai também. O × apaga.</p>
       <div class="chips" id="chipsBloq"></div>
@@ -257,7 +268,7 @@ const brl = (n) => 'R$ ' + Number(n).toLocaleString('pt-BR', {minimumFractionDig
 const numBR = (s) => Number(String(s || '').replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')) || 0;
 
 let proj = ler('proj'), senha = ler('senha');
-let estado = {fila: [], postadas: [], palavras: [], ajustes: {}, lojas: {}, modelos: [], favoritos: [], bloqueadas: []};
+let estado = {fila: [], postadas: [], palavras: [], ajustes: {}, lojas: {}, modelos: [], favoritos: [], bloqueadas: [], removidos: []};
 const LOJAS = {shopee: 'Shopee', mercadolivre: 'Mercado Livre'};
 const nomeLoja = (l) => LOJAS[l] || l;
 let aba = 'fila';
@@ -321,6 +332,7 @@ function valores(o) {
     meses: meses(q),
     menor_grupo: !menor ? '' : preco < menor ? `${brl(menor)} (hoje tá ainda mais barato! 🎉)` : brl(menor),
     opiniao: opiniao(o),
+    texto: seuTexto(o),
     historico: o.historico || '',
   };
 }
@@ -332,6 +344,97 @@ function corrigirIgba(texto) {
         (i === 'I' && b === 'B' ? 'IGBÁ' : (i === 'I' ? 'Igbá' : 'igbá')) + (s ? (s === 'S' ? 'S' : 's') : ''))
   ).join('');
 }
+
+// ---------- seu texto inicial e as variações dele ----------
+// Troca palavras por sinônimos, muda a abertura e a ordem das frases. Feito por regras (não é IA),
+// por isso as variações aparecem num campo para você revisar antes de salvar.
+// cada regra: o que procurar e as alternativas. "o" no fim das alternativas segue o gênero da palavra original.
+const SINONIMOS = [
+  ['bem em conta', ['super em conta', 'com preço justo', 'bem baratinho']],
+  ['em conta', ['com preço justo', 'que cabe no bolso', 'baratinho']],
+  ['preço bom', ['preço justo', 'valor ótimo']],
+  ['vale a pena', ['compensa', 'vale cada centavo']],
+  ['bem embalad[oa]s?', ['muito bem protegido', 'com embalagem caprichada'], true],
+  ['pra quem', ['para quem']],
+  ['lind[oa]s?', ['maravilhoso', 'caprichado', 'muito bonito'], true],
+  ['bonit[oa]s?', ['lindo', 'caprichado'], true],
+  ['maravilhos[oa]s?', ['lindo', 'encantador'], true],
+  ['perfeit[oa]s?', ['ideal', 'ótimo'], true],
+  ['ótim[oa]s?', ['excelente', 'muito bom'], true],
+  ['barat(?:inh)?[oa]s?', ['em conta', 'com preço justo']],
+  ['recomendo', ['indico']],
+  ['indico', ['recomendo']],
+  ['amei', ['adorei', 'me apaixonei']],
+  ['adorei', ['amei', 'gostei muito']],
+  ['chegou', ['veio', 'chegou certinho']],
+  ['qualidade', ['acabamento']],
+];
+const REGRA = new RegExp(SINONIMOS.map(([r]) => `(?<![\\p{L}])(${r})(?![\\p{L}])`).join('|'), 'giu');
+// "maravilhoso" para "linda" -> "maravilhosa"; "muito bom" -> "muito boa"; "encantador" -> "encantadora"
+function noGenero(alt, orig) {
+  const fem = /as?$/i.test(orig), plural = /s$/i.test(orig);
+  let t = alt;
+  if (fem) t = t.replace(/o$/, 'a').replace(/(?<=muito )bom$/, 'boa').replace(/or$/, 'ora');
+  if (plural) t = t.replace(/(?<=[aeo])$/, 's').replace(/or$/, 'ores').replace(/ora$/, 'oras').replace(/al$/, 'ais');
+  return t;
+}
+const ABERTURAS_TEXTO = ['', '✨ ', 'Olha que achado: ', 'Dica do dia: ', 'Pra quem tava procurando: ', '💛 '];
+const FECHOS_TEXTO = ['', ' 🙏🏾', ' ✨', ' 💛'];
+const manterCaixa = (orig, novo) => orig[0] === orig[0].toUpperCase() && orig[0] !== orig[0].toLowerCase() ? novo.charAt(0).toUpperCase() + novo.slice(1) : novo;
+
+// troca tudo numa passada só (o que já foi trocado não é trocado de novo)
+function trocarSinonimos(t, k) {
+  return t.replace(REGRA, (...args) => {
+    const grupos = args.slice(1, SINONIMOS.length + 1);
+    const i = grupos.findIndex((g) => g !== undefined);
+    const [, alts, temGenero] = SINONIMOS[i];
+    const orig = grupos[i];
+    const esc = alts[(k + i) % (alts.length + 1)];
+    if (esc === undefined) return orig; // às vezes mantém a palavra original
+    return manterCaixa(orig, temGenero ? noGenero(esc, orig) : esc);
+  });
+}
+
+function gerarVariacoes(base, quantas = 5) {
+  base = String(base || '').trim();
+  if (!base) return [];
+  const frases = base.match(/[^.!?]+[.!?]*/g)?.map((f) => f.trim()).filter(Boolean) || [base];
+  const saida = new Set();
+  for (let k = 1; saida.size < quantas && k < quantas * 4; k++) {
+    let ordem = [...frases];
+    if (ordem.length >= 3 && k % 2) ordem = [ordem[0], ...ordem.slice(1).reverse()];
+    else if (ordem.length === 2 && k % 3 === 0) ordem = [ordem[1], ordem[0]];
+    let t = ordem.join(' ');
+    t = trocarSinonimos(t, k);
+    const ab = ABERTURAS_TEXTO[k % ABERTURAS_TEXTO.length];
+    if (ab && !/^[^\p{L}\p{N}]/u.test(t)) t = ab + (ab.endsWith(': ') ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+    t = t.replace(/\s+([.!?,])/g, '$1') + FECHOS_TEXTO[k % FECHOS_TEXTO.length];
+    if (t !== base) saida.add(t.trim());
+  }
+  return [...saida];
+}
+
+const textosDe = (o) => {
+  if (Array.isArray(o.textos) && o.textos.length) return o.textos;
+  const fav = estado.favoritos.find((f) => f.loja === o.loja && f.item_id === o.item_id);
+  return fav && Array.isArray(fav.textos) ? fav.textos : [];
+};
+// um dos seus textos por postagem: muda a cada dia e a cada produto
+function seuTexto(o) {
+  const ts = textosDe(o);
+  if (!ts.length) return '';
+  const n = Math.floor(Date.now() / 86400000) + [...String(o.item_id)].reduce((a, c) => a + c.charCodeAt(0), 0);
+  return ts[n % ts.length];
+}
+
+// campo "texto inicial" + variações (usado nos favoritos e na oferta de outra loja)
+function blocoTextos(id, textos) {
+  const ts = Array.isArray(textos) ? textos : [];
+  return `<label>Texto inicial (com as suas palavras)<textarea id="tb${id}" placeholder="Ex.: Igbá lindo e bem em conta, perfeito pra quem tá montando o assentamento.">${esc(ts[0] || '')}</textarea></label>
+    <button class="btn" type="button" data-gerarvar="${id}">✨ Gerar variações</button>
+    <label>Variações (revise à vontade; separe uma da outra com uma linha em branco)<textarea id="tv${id}" class="variacoes" placeholder="Toque em Gerar variações">${esc(ts.slice(1).join('\n\n'))}</textarea></label>`;
+}
+const lerTextos = (id) => [$('tb' + id)?.value.trim() || '', ...String($('tv' + id)?.value || '').split(/\n\s*\n/).map((t) => t.trim())].filter(Boolean);
 
 // ---------- suas observações dos favoritos ----------
 const linhasObs = (t) => String(t || '').split('\n').map((l) => l.trim().replace(/^[-•*]\s*/, '')).filter(Boolean);
@@ -354,6 +457,11 @@ function montar(texto, o) {
   const v = valores(o);
   if (!texto.includes('{link}')) texto += '\n\n🛒 {link}';
   // modelo sem o valor por unidade: coloca "Sai a R$ X cada" logo depois da linha do preço (só quando o kit tem quantidade)
+  // seu texto (favorito ou oferta de outra loja): logo depois do nome do produto
+  if (!texto.includes('{texto}') && v.texto) {
+    const ls = texto.split('\n'), i = ls.findIndex((l) => l.includes('{nome}'));
+    if (i >= 0) { ls.splice(i + 1, 0, '', '{texto}', ''); texto = ls.join('\n'); }
+  }
   // favorito com observações: coloca a sua opinião logo depois do nome do produto
   if (!texto.includes('{opiniao}') && v.opiniao) {
     const ls = texto.split('\n'), i = ls.findIndex((l) => l.includes('{nome}'));
@@ -437,7 +545,7 @@ function mostrarErro(e) {
 async function carregar() {
   try {
     const [a, b] = await Promise.all([api({acao: 'listar', status: 'nova'}), api({acao: 'listar', status: 'postada'})]);
-    estado = {fila: a.ofertas.sort((x, y) => pontos(y) - pontos(x) + (y.baixou - x.baixou) * 50), postadas: b.ofertas, palavras: a.palavras, ajustes: a.ajustes, lojas: a.lojas || {}, modelos: a.modelos || [], favoritos: a.favoritos || [], bloqueadas: a.bloqueadas || []};
+    estado = {fila: a.ofertas.sort((x, y) => pontos(y) - pontos(x) + (y.baixou - x.baixou) * 50), postadas: b.ofertas, palavras: a.palavras, ajustes: a.ajustes, lojas: a.lojas || {}, modelos: a.modelos || [], favoritos: a.favoritos || [], bloqueadas: a.bloqueadas || [], removidos: a.removidos || []};
     mostrarErro(null);
     desenhar();
   } catch (e) {
@@ -506,7 +614,7 @@ function cartao(o, postada) {
     : o.precisa_link
       ? `<a class="btn" href="${esc(o.link)}" target="_blank" rel="noopener">Abrir e gerar meu link</a><button class="btn" data-pular="${o.id}">Pular</button>
          <span class="colar"><input id="l${o.id}" type="url" placeholder="Cole aqui seu link de afiliada" aria-label="Seu link de afiliada"><button class="btn p" data-salvarlink="${o.id}">Salvar</button></span>`
-      : `${enviar}<button class="btn ${enviar ? '' : 'p'}" data-copiar="${o.id}" data-modelo="${mid}">Copiar</button><button class="btn" data-pular="${o.id}">Pular</button>`;
+      : `${enviar}<button class="btn ${enviar ? '' : 'p'}" data-copiar="${o.id}" data-modelo="${mid}">Copiar</button><button class="btn" data-pular="${o.id}">Pular</button><button class="btn" data-remover="${o.id}" title="Tira da fila para sempre: o robô nunca mais traz este produto">Remover</button>`;
   return `<article class="card" id="c${o.id}">${foto}<div class="info">
     <div class="nome">${esc(o.nome)}</div>
     <div class="precos">${de}<span class="por">${esc(brl(o.preco))}</span>${off}</div>
@@ -552,6 +660,9 @@ function desenhar() {
     `<span class="chip ${p.ativa ? '' : 'off2'}"><span data-alternar="${esc(p.palavra)}" data-ativa="${p.ativa}" style="cursor:pointer">${esc(p.palavra)}</span><button aria-label="Apagar ${esc(p.palavra)}" data-apagar="${esc(p.palavra)}">×</button></span>`
   ).join('');
 
+  $('lRemovidos').innerHTML = estado.removidos.map((r) => `<div class="removido"><span>${esc(r.nome || r.item_id)} <span class="meta">· ${esc(nomeLoja(r.loja))}</span></span>
+    <button class="btn" type="button" data-desremover="${esc(r.loja)}|${esc(r.item_id)}">Trazer de volta</button></div>`).join('') || '<p class="aviso">Nenhum produto removido.</p>';
+
   $('chipsBloq').innerHTML = estado.bloqueadas.map((p) =>
     `<span class="chip">${esc(p)}<button aria-label="Liberar ${esc(p)}" data-desbloq="${esc(p)}">×</button></span>`).join('') || '<span class="aviso">Nenhuma.</span>';
 
@@ -569,7 +680,10 @@ function desenhar() {
     <div class="acoes"><button class="btn p" type="button" data-gerarfav="${f.id}">Gerar mensagem</button><button class="btn" type="button" data-apagarfav="${f.id}">Remover</button></div></div>
     <details class="obs"${f.obs ? '' : ''}><summary>${f.obs ? '💬 Minhas observações (' + linhasObs(f.obs).length + ')' : '💬 Escrever minhas observações'}</summary>
       <textarea id="obs${f.id}" data-obsfav="${f.id}" placeholder="Uma opinião por linha, com as suas palavras. Ex.:&#10;a quartinha é pesada e bem acabada&#10;o azul é mais bonito que na foto">${esc(f.obs || '')}</textarea>
-      <span class="aviso" id="obsok${f.id}"></span></details></div>`).join('')
+      <span class="aviso" id="obsok${f.id}"></span></details>
+    <details class="obs"><summary>${f.textos && f.textos.length ? '📝 Meu texto e variações (' + f.textos.length + ')' : '📝 Sugerir texto inicial'}</summary>
+      <div class="textos">${blocoTextos('f' + f.id, f.textos)}
+      <div class="acoes"><button class="btn p" type="button" data-salvartextos="${f.id}">Salvar textos</button><span class="aviso" id="txok${f.id}"></span></div></div></details></div>`).join('')
     || '<p class="aviso">Nenhum favorito ainda.</p>';
   const L2 = estado.lojas, temShopee = estado.favoritos.some((f) => f.loja === 'shopee'), temML = estado.favoritos.some((f) => f.loja === 'mercadolivre');
   const esperando = [temShopee && !L2.shopee ? 'Shopee aprovar o seu cadastro' : '', temML && !L2.ml_conectado ? 'você conectar o Mercado Livre' : ''].filter(Boolean);
@@ -621,6 +735,8 @@ function desenharModelos() {
 }
 
 function trocarAba(nova) {
+  // voltando pra Fila ou Postadas, redesenha com o que você acabou de salvar (textos, observações)
+  if ((nova === 'fila' || nova === 'postadas') && nova !== aba && proj && senha) desenhar();
   aba = nova;
   for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-selected', b.dataset.aba === nova);
   for (const id of ['fila', 'postadas', 'manual', 'mensagens', 'config']) $(id).hidden = id !== nova;
@@ -726,6 +842,33 @@ document.addEventListener('click', async (ev) => {
       await carregar();
       toast('Favorito removido.');
     }
+    if (el.dataset.remover) {
+      if (el.dataset.certeza !== '1') { el.dataset.certeza = '1'; el.textContent = 'Toque de novo para remover'; return; }
+      const id = Number(el.dataset.remover);
+      await api({acao: 'remover', id});
+      await carregar();
+      toast('Produto removido. O robô não traz mais ele (dá pra trazer de volta em Ajustes).');
+    }
+    if (el.dataset.desremover) {
+      const [loja, item_id] = el.dataset.desremover.split('|');
+      await api({acao: 'desremover', loja, item_id});
+      await carregar();
+      toast('Pronto! Ele pode voltar na próxima busca.');
+    }
+    if (el.dataset.gerarvar) {
+      const id = el.dataset.gerarvar, base = $('tb' + id).value.trim();
+      if (!base) { toast('Escreva primeiro o seu texto inicial.'); $('tb' + id).focus(); return; }
+      const vs = gerarVariacoes(base);
+      $('tv' + id).value = vs.join('\n\n');
+      toast(vs.length ? `${vs.length} variações prontas. Revise e edite à vontade.` : 'Não consegui variar esse texto. Escreva algumas versões você mesma.');
+    }
+    if (el.dataset.salvartextos) {
+      const id = Number(el.dataset.salvartextos);
+      const textos = lerTextos('f' + id);
+      await api({acao: 'favorito_textos', id, textos});
+      const f = estado.favoritos.find((x) => x.id === id); if (f) f.textos = textos.length ? textos : null;
+      $('txok' + id).textContent = textos.length ? `✓ Salvo (${textos.length} ${textos.length === 1 ? 'texto' : 'textos'})` : '✓ Apagado';
+    }
     if (el.dataset.pular) {
       const id = Number(el.dataset.pular);
       await marcar(id, 'ignorada');
@@ -829,12 +972,15 @@ $('fFav').addEventListener('submit', async (ev) => {
   } catch (e) { mostrarErro(e); }
 });
 
+$('mTextos').innerHTML = blocoTextos('m', []);
+
 $('fManual').addEventListener('submit', async (ev) => {
   ev.preventDefault();
   try {
     await api({acao: 'manual', oferta: {
       loja: $('mLoja').value, nome: $('mNome').value.trim(), preco: numBR($('mPreco').value),
       preco_antigo: numBR($('mAntigo').value), link: $('mLink').value.trim(), foto: $('mFoto').value.trim(),
+      textos: lerTextos('m'),
     }});
     ev.target.reset();
     await carregar();

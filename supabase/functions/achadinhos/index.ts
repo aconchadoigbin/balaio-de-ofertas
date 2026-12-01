@@ -300,6 +300,12 @@ async function descobrirParametrosML(link: string) {
   return null;
 }
 
+// textos que você escreveu (texto inicial + variações): só frases, no máximo 12
+function limparTextos(v: unknown) {
+  const lista = (Array.isArray(v) ? v : []).map((t) => String(t ?? "").trim().slice(0, 600)).filter(Boolean).slice(0, 12);
+  return lista.length ? lista : null;
+}
+
 // ---------- relevância: tira produto nada a ver ----------
 
 const semAcento = (t: string) => String(t ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -343,6 +349,11 @@ async function processar(produtos: Produto[], palavra: string, ajustes: Record<s
   });
   if (!produtos.length) return { novas: 0, atualizadas: 0, baixaram: 0 };
   const loja = produtos[0].loja;
+  // produtos que você removeu nunca mais entram
+  const { data: fora } = await db.from("removidos").select("item_id").eq("loja", loja).in("item_id", produtos.map((p) => p.item_id));
+  const removidos = new Set((fora ?? []).map((r: any) => r.item_id));
+  produtos = produtos.filter((p) => !removidos.has(p.item_id));
+  if (!produtos.length) return { novas: 0, atualizadas: 0, baixaram: 0 };
   const ids = produtos.map((p) => p.item_id);
   const agora = new Date().toISOString();
 
@@ -601,8 +612,9 @@ Deno.serve(async (req) => {
       };
       const { data: favoritos } = await db.from("favoritos").select("*").order("adicionado_em", { ascending: false });
       const { data: bloqueadas } = await db.from("bloqueadas").select("palavra").order("palavra");
+      const { data: removidos } = await db.from("removidos").select("*").order("removido_em", { ascending: false }).limit(200);
       return resposta({
-        ofertas, palavras, ajustes, lojas, favoritos, bloqueadas: (bloqueadas ?? []).map((b: any) => b.palavra),
+        ofertas, palavras, ajustes, lojas, favoritos, removidos: removidos ?? [], bloqueadas: (bloqueadas ?? []).map((b: any) => b.palavra),
         modelos: (modelos ?? []).map((m: any) => ({ ...m, usado_em: ultimoUso[m.id] ?? null })),
       });
     }
@@ -678,7 +690,7 @@ Deno.serve(async (req) => {
         preco, preco_antigo: antigo, desconto,
         foto: o.foto || null,
         link, precisa_link: false, palavra: "manual", status: "nova",
-        encontrada_em: new Date().toISOString(),
+        encontrada_em: new Date().toISOString(), textos: limparTextos(o.textos),
       }, { onConflict: "loja,item_id" });
       if (error) throw error;
       return resposta({ ok: true, link });
@@ -714,6 +726,31 @@ Deno.serve(async (req) => {
       const bytes = await r.arrayBuffer();
       if (bytes.byteLength > 5_000_000) throw new Error("Foto grande demais");
       return new Response(bytes, { headers: { ...CORS, "Content-Type": tipo } });
+    }
+
+    // seu texto inicial e as variações dele, para um favorito
+    if (acao === "favorito_textos") {
+      const { error } = await db.from("favoritos").update({ textos: limparTextos(corpo.textos) }).eq("id", num(corpo.id));
+      if (error) throw error;
+      return resposta({ ok: true });
+    }
+
+    // remove um produto da fila para sempre (o robô nunca mais traz)
+    if (acao === "remover") {
+      const { data: o } = await db.from("ofertas").select("loja, item_id, nome").eq("id", num(corpo.id)).maybeSingle();
+      if (!o) throw new Error("Oferta não encontrada");
+      await db.from("removidos").upsert({ loja: o.loja, item_id: o.item_id, nome: o.nome }, { onConflict: "loja,item_id" });
+      await db.from("ofertas").update({ status: "ignorada" }).eq("loja", o.loja).eq("item_id", o.item_id);
+      await db.from("favoritos").update({ ativo: false }).eq("loja", o.loja).eq("item_id", o.item_id);
+      return resposta({ ok: true });
+    }
+
+    // traz de volta um produto removido
+    if (acao === "desremover") {
+      const loja = String(corpo.loja ?? ""), item = String(corpo.item_id ?? "");
+      await db.from("removidos").delete().eq("loja", loja).eq("item_id", item);
+      await db.from("favoritos").update({ ativo: true }).eq("loja", loja).eq("item_id", item);
+      return resposta({ ok: true });
     }
 
     // suas observações sobre um favorito (uma opinião por linha)
