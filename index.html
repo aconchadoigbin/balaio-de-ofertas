@@ -100,6 +100,8 @@ code{font-size:13px;word-break:break-all;background:var(--bg);padding:2px 6px;bo
 .mudou.baixa{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
 .mudou.alta{background:color-mix(in srgb,var(--fogo) 14%,transparent);color:var(--fogo)}
 .mudou.igual,.mudou.sem{background:var(--line);color:var(--mute);font-weight:400}
+.ver{color:var(--fogo);font-weight:600;text-decoration:none;white-space:nowrap}
+.ver:hover,.ver:focus-visible{text-decoration:underline}
 .erro{background:#fde8e8;color:#8a1c1c;border-radius:12px;padding:12px 14px;font-size:13px}
 [hidden]{display:none!important}
 @media(max-width:600px){.logo{width:34px;height:34px}.logo img{width:23px}.card{grid-template-columns:88px minmax(0,1fr)}.card img{width:88px}.duas{grid-template-columns:minmax(0,1fr)}h1{font-size:18px}}
@@ -508,7 +510,7 @@ function cartao(o, postada) {
   return `<article class="card" id="c${o.id}">${foto}<div class="info">
     <div class="nome">${esc(o.nome)}</div>
     <div class="precos">${de}<span class="por">${esc(brl(o.preco))}</span>${off}</div>
-    <div class="meta">${meta}</div>${postada ? etiquetaVariacao(o) : ''}
+    <div class="meta">${meta}${o.link ? ` · <a class="ver" href="${esc(o.link)}" target="_blank" rel="noopener">Ver produto ↗</a>` : ''}</div>${postada ? etiquetaVariacao(o) : ''}
     <div class="acoes">${botoes}</div></div>
     <details class="msg"><summary>Ver ou editar a mensagem${msg.modelo && !postada ? ' · ' + esc(msg.modelo.nome) : ''}</summary>${msg.aviso && !postada ? `<p class="aviso">⚠️ ${esc(msg.aviso)}</p>` : ''}<textarea id="t${o.id}">${esc(msg.texto)}</textarea></details>
   </article>`;
