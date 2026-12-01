@@ -93,6 +93,13 @@ code{font-size:13px;word-break:break-all;background:var(--bg);padding:2px 6px;bo
 .estrela{background:#f2b705;color:#2b2350;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap}
 .varia{background:var(--line);color:var(--ink);border-radius:99px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap}
 .procura{flex:1 1 100%}
+.filtros{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 100%}
+.filtros button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font:600 13px Inter,sans-serif;cursor:pointer;min-height:36px}
+.filtros button[aria-pressed=true]{background:var(--top);border-color:var(--top);color:#fff}
+.mudou{font-size:12.5px;font-weight:600;border-radius:8px;padding:4px 8px;justify-self:start}
+.mudou.baixa{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.mudou.alta{background:color-mix(in srgb,var(--fogo) 14%,transparent);color:var(--fogo)}
+.mudou.igual,.mudou.sem{background:var(--line);color:var(--mute);font-weight:400}
 .erro{background:#fde8e8;color:#8a1c1c;border-radius:12px;padding:12px 14px;font-size:13px}
 [hidden]{display:none!important}
 @media(max-width:600px){.logo{width:34px;height:34px}.logo img{width:23px}.card{grid-template-columns:88px minmax(0,1fr)}.card img{width:88px}.duas{grid-template-columns:minmax(0,1fr)}h1{font-size:18px}}
@@ -142,7 +149,9 @@ code{font-size:13px;word-break:break-all;background:var(--bg);padding:2px 6px;bo
   </section>
 
   <section id="postadas" hidden>
-    <div class="barra"><input id="qPost" type="search" class="procura" placeholder="🔍 Procurar nas postadas" aria-label="Procurar nas postadas" autocomplete="off"><span class="meta" id="qtdPost"></span></div>
+    <div class="barra"><input id="qPost" type="search" class="procura" placeholder="🔍 Procurar nas postadas" aria-label="Procurar nas postadas" autocomplete="off">
+      <div class="filtros" id="fPost" role="group" aria-label="Acompanhar preço das postadas"></div>
+      <span class="meta" id="qtdPost"></span></div>
     <div class="lista" id="lPost"></div>
   </section>
 
@@ -429,7 +438,31 @@ async function carregar() {
   }
 }
 
+// postadas: preço de quando você postou x preço que o robô viu por último
+function variacao(o) {
+  const postado = Number(o.preco_postado ?? o.preco), atual = o.preco_atual == null ? null : Number(o.preco_atual);
+  if (atual == null) return {tipo: 'sem', postado};
+  const dif = Math.round((atual - postado) * 100) / 100;
+  const pct = postado ? Math.round(Math.abs(dif) / postado * 100) : 0;
+  return {tipo: dif < 0 ? 'baixou' : dif > 0 ? 'subiu' : 'igual', postado, atual, dif, pct};
+}
+function etiquetaVariacao(o) {
+  const v = variacao(o);
+  if (v.tipo === 'baixou') return `<div class="mudou baixa">📉 Baixou ${brl(-v.dif)} (−${v.pct}%) desde que você postou: agora ${brl(v.atual)}</div>`;
+  if (v.tipo === 'subiu') return `<div class="mudou alta">📈 Subiu ${brl(v.dif)} (+${v.pct}%) desde que você postou: agora ${brl(v.atual)}</div>`;
+  if (v.tipo === 'igual') return `<div class="mudou igual">= Mesmo preço de quando você postou</div>`;
+  return `<div class="mudou sem">Sem acompanhamento de preço (oferta adicionada à mão ou ainda não conferida)</div>`;
+}
+// se o preço mudou, a mensagem de "copiar de novo" já sai com o preço novo
+function comPrecoAtual(o) {
+  const v = variacao(o);
+  if (v.tipo === 'baixou') return {...o, preco: v.atual, preco_antigo: v.postado, desconto: v.pct, baixou: true, preco_max: null};
+  if (v.tipo === 'subiu') return {...o, preco: v.atual, preco_antigo: null, desconto: 0, baixou: false, preco_max: null};
+  return o;
+}
+
 function cartao(o, postada) {
+  if (postada) o = comPrecoAtual(o);
   const foto = o.foto ? `<img src="${esc(o.foto)}" alt="" loading="lazy">` : `<div class="semfoto">${icone(o)}</div>`;
   const de = !variavel(o) && o.preco_antigo && Number(o.preco_antigo) > Number(o.preco) ? `<span class="de">${esc(brl(o.preco_antigo))}</span>` : (variavel(o) ? '<span class="meta">a partir de</span>' : '');
   const off = (o.desconto > 0 && !variavel(o) ? `<span class="off">${esc(o.desconto)}% OFF</span>` : '') + (o.baixou ? '<span class="baixou">📉 baixou</span>' : '') + (o.palavra === 'favorito' ? '<span class="estrela">⭐ favorito</span>' : '') + (variavel(o) ? '<span class="varia">💲 preço varia</span>' : '');
@@ -447,7 +480,7 @@ function cartao(o, postada) {
   return `<article class="card" id="c${o.id}">${foto}<div class="info">
     <div class="nome">${esc(o.nome)}</div>
     <div class="precos">${de}<span class="por">${esc(brl(o.preco))}</span>${off}</div>
-    <div class="meta">${meta}</div>
+    <div class="meta">${meta}</div>${postada ? etiquetaVariacao(o) : ''}
     <div class="acoes">${botoes}</div></div>
     <details class="msg"><summary>Ver ou editar a mensagem${msg.modelo && !postada ? ' · ' + esc(msg.modelo.nome) : ''}</summary>${msg.aviso && !postada ? `<p class="aviso">⚠️ ${esc(msg.aviso)}</p>` : ''}<textarea id="t${o.id}">${esc(msg.texto)}</textarea></details>
   </article>`;
@@ -469,10 +502,19 @@ function desenhar() {
     ? fila.map((o) => cartao(o, false)).join('')
     : qf ? `<div class="vazio"><h2>Nada com "${esc(qf)}"</h2>Tente outra palavra ou apague a busca.</div>`
     : `<div class="vazio"><h2>Fila vazia</h2>O robô busca ofertas todo dia às 7h e às 15h. Toque em "Buscar novas" para não esperar.</div>`;
-  const post = estado.postadas.filter((o) => combina(o, qp));
+  const buscadas = estado.postadas.filter((o) => combina(o, qp));
+  const conta = {todas: buscadas.length, baixou: 0, subiu: 0, igual: 0};
+  for (const o of buscadas) { const t = variacao(o).tipo; if (conta[t] !== undefined) conta[t]++; }
+  const rotulos = {todas: 'Todas', baixou: '📉 Baixou', subiu: '📈 Subiu', igual: '= Igual'};
+  $('fPost').innerHTML = Object.keys(rotulos).map((k) =>
+    `<button type="button" data-filtropost="${k}" aria-pressed="${filtroPost === k}">${rotulos[k]} (${conta[k]})</button>`).join('');
+  let post = filtroPost === 'todas' ? buscadas : buscadas.filter((o) => variacao(o).tipo === filtroPost);
+  // maiores mudanças primeiro
+  if (filtroPost === 'baixou' || filtroPost === 'subiu') post = [...post].sort((a, b) => variacao(b).pct - variacao(a).pct);
   $('qtdPost').textContent = qp ? `${post.length} encontradas para "${qp}"` : '';
   $('lPost').innerHTML = post.length
-    ? post.slice(0, qp ? 200 : 60).map((o) => cartao(o, true)).join('')
+    ? post.slice(0, qp || filtroPost !== 'todas' ? 200 : 60).map((o) => cartao(o, true)).join('')
+    : filtroPost !== 'todas' ? `<div class="vazio"><h2>Nenhuma postada ${filtroPost === 'igual' ? 'com o mesmo preço' : filtroPost === 'baixou' ? 'baixou de preço' : 'subiu de preço'}</h2>O robô confere os preços às 7h e às 15h.</div>`
     : qp ? `<div class="vazio"><h2>Nada com "${esc(qp)}"</h2>Tente outra palavra ou apague a busca.</div>`
     : `<div class="vazio"><h2>Nada postado ainda</h2>Quando você copiar uma oferta, ela aparece aqui.</div>`;
 
@@ -659,6 +701,7 @@ document.addEventListener('click', async (ev) => {
       await marcar(id, 'ignorada');
       toast('Oferta pulada.', () => marcar(id, 'nova'));
     }
+    if (el.dataset.filtropost) { filtroPost = el.dataset.filtropost; desenhar(); return; }
     if (el.dataset.salvarlink) {
       const id = Number(el.dataset.salvarlink);
       await api({acao: 'link', id, link: $('l' + id).value.trim()});
@@ -692,7 +735,7 @@ function combina(o, q) {
   const alvo = singular(semAcento(o.nome + ' ' + (o.palavra || '') + ' ' + nomeLoja(o.loja)));
   return singular(semAcento(q)).split(/\s+/).filter(Boolean).every((w) => alvo.includes(w));
 }
-let tempoBusca;
+let tempoBusca, filtroPost = 'todas';
 for (const id of ['qFila', 'qPost']) {
   $(id).addEventListener('input', () => { clearTimeout(tempoBusca); tempoBusca = setTimeout(desenhar, 150); });
 }

@@ -556,14 +556,33 @@ Deno.serve(async (req) => {
       // menor preço que você já anunciou no grupo, para cada produto da lista
       const ids = (data ?? []).map((o: any) => o.item_id);
       const { data: posts } = ids.length
-        ? await db.from("postagens").select("loja, item_id, preco").in("item_id", ids)
+        ? await db.from("postagens").select("loja, item_id, preco, postada_em").in("item_id", ids)
         : { data: [] };
       const menor = new Map<string, number>();
+      const ultimoPost = new Map<string, { preco: number; em: string }>();
       for (const p of posts ?? []) {
         const k = p.loja + "|" + p.item_id;
         menor.set(k, Math.min(menor.get(k) ?? Infinity, num(p.preco)));
+        const u = ultimoPost.get(k);
+        if (!u || p.postada_em > u.em) ultimoPost.set(k, { preco: num(p.preco), em: p.postada_em });
       }
-      const ofertas = (data ?? []).map((o: any) => ({ ...o, menor_grupo: menor.get(o.loja + "|" + o.item_id) ?? null }));
+      // nas postadas: preço de quando você postou x preço que o robô viu por último
+      const atual = new Map<string, { preco: number; em: string }>();
+      if (corpo.status === "postada" && ids.length) {
+        const { data: vistos } = await db.from("acompanhados").select("loja, item_id, ultimo_preco, visto_em").in("item_id", ids);
+        for (const a of vistos ?? []) atual.set(a.loja + "|" + a.item_id, { preco: num(a.ultimo_preco), em: a.visto_em });
+      }
+      const ofertas = (data ?? []).map((o: any) => {
+        const k = o.loja + "|" + o.item_id;
+        const extra = corpo.status === "postada"
+          ? {
+            preco_postado: ultimoPost.get(k)?.preco ?? num(o.preco),
+            preco_atual: atual.get(k)?.preco ?? null,
+            preco_visto_em: atual.get(k)?.em ?? null,
+          }
+          : {};
+        return { ...o, menor_grupo: menor.get(k) ?? null, ...extra };
+      });
 
       // modelos de mensagem e quando cada um foi usado pela última vez
       const { data: modelos } = await db.from("modelos").select("*").order("nome");
