@@ -188,7 +188,7 @@ code{font-size:13px;word-break:break-all;background:var(--bg);padding:2px 6px;bo
     <div class="painel">
       <h2>Modelos de mensagem</h2>
       <p class="aviso dica">O painel escolhe sozinho o modelo certo para cada produto, pelas palavras. Um modelo só repete depois de <b id="diasModelo">7</b> dias. Modelo sem palavras é o geral, usado quando nenhum outro serve. Uma palavra com tracinho na frente exclui: <code>guia, -porta guia</code> serve pra guia, mas não pra porta-guia.</p>
-      <p class="aviso dica">No texto, use: <code>{nome}</code> <code>{de_por}</code> <code>{preco}</code> <code>{preco_antigo}</code> <code>{off}</code> <code>{desconto}</code> <code>{economia}</code> <code>{quantidade}</code> <code>{unitario}</code> <code>{meses}</code> <code>{menor_grupo}</code> <code>{opiniao}</code> <code>{emoji}</code> <code>{link}</code>. Se um valor não existir (ex.: produto que nunca foi anunciado não tem menor valor no grupo), a linha dele some sozinha.</p>
+      <p class="aviso dica">No texto, use: <code>{nome}</code> <code>{de_por}</code> <code>{preco}</code> <code>{preco_antigo}</code> <code>{off}</code> <code>{desconto}</code> <code>{economia}</code> <code>{quantidade}</code> <code>{unitario}</code> <code>{meses}</code> <code>{menor_grupo}</code> <code>{opiniao}</code> <code>{historico}</code> <code>{emoji}</code> <code>{link}</code>. Se um valor não existir (ex.: produto que nunca foi anunciado não tem menor valor no grupo), a linha dele some sozinha.</p>
       <button class="btn p" id="bNovoModelo" type="button">Novo modelo</button>
     </div>
     <div class="lista" id="lModelos"></div>
@@ -319,6 +319,7 @@ function valores(o) {
     meses: meses(q),
     menor_grupo: !menor ? '' : preco < menor ? `${brl(menor)} (hoje tá ainda mais barato! 🎉)` : brl(menor),
     opiniao: opiniao(o),
+    historico: o.historico || '',
   };
 }
 
@@ -355,6 +356,11 @@ function montar(texto, o) {
   if (!texto.includes('{opiniao}') && v.opiniao) {
     const ls = texto.split('\n'), i = ls.findIndex((l) => l.includes('{nome}'));
     if (i >= 0) { ls.splice(i + 1, 0, '', '{opiniao}', ''); texto = ls.join('\n'); }
+  }
+  // postada de novo: a linha do histórico entra logo depois do preço
+  if (!texto.includes('{historico}') && v.historico) {
+    const ls = texto.split('\n'), i = ls.findIndex((l) => /\{(de_por|preco)\}/.test(l));
+    if (i >= 0) { ls.splice(i + 1, 0, '{historico}'); texto = ls.join('\n'); }
   }
   if (!texto.includes('{unitario}') && v.unitario) {
     const ls = texto.split('\n'), i = ls.findIndex((l) => /\{(de_por|preco)\}/.test(l));
@@ -455,10 +461,32 @@ function etiquetaVariacao(o) {
 }
 // se o preço mudou, a mensagem de "copiar de novo" já sai com o preço novo
 function comPrecoAtual(o) {
-  const v = variacao(o);
-  if (v.tipo === 'baixou') return {...o, preco: v.atual, preco_antigo: v.postado, desconto: v.pct, baixou: true, preco_max: null};
-  if (v.tipo === 'subiu') return {...o, preco: v.atual, preco_antigo: null, desconto: 0, baixou: false, preco_max: null};
-  return o;
+  const v = variacao(o), historico = textoHistorico(o, v);
+  if (v.tipo === 'baixou') return {...o, preco: v.atual, preco_antigo: v.postado, desconto: v.pct, baixou: true, preco_max: null, historico};
+  if (v.tipo === 'subiu') return {...o, preco: v.atual, preco_antigo: null, desconto: 0, baixou: false, preco_max: null, historico};
+  return {...o, historico};
+}
+
+// "Postei aqui no dia 28/11 por R$ 30,00. Hoje está R$ 36,00 (subiu R$ 6,00)." com frases que variam
+function textoHistorico(o, v) {
+  if (!o.postada_em || v.tipo === 'sem') return '';
+  const dia = new Date(o.postada_em).toLocaleDateString('pt-BR', {day: '2-digit', month: '2-digit'});
+  const n = [...String(o.item_id)].reduce((a, c) => a + c.charCodeAt(0), 0) + Math.floor(Date.now() / 86400000);
+  const escolhe = (lista) => lista[n % lista.length];
+  if (v.tipo === 'subiu') return escolhe([
+    `📅 Postei aqui no dia ${dia} por ${brl(v.postado)}. Hoje está ${brl(v.atual)} (subiu ${brl(v.dif)}).`,
+    `📅 No dia ${dia} esse produto estava ${brl(v.postado)}. O preço subiu ${brl(v.dif)} desde então.`,
+    `📅 Quando postei, no dia ${dia}, saía por ${brl(v.postado)}. Hoje está ${brl(v.dif)} mais caro.`,
+  ]);
+  if (v.tipo === 'baixou') return escolhe([
+    `📅 Postei aqui no dia ${dia} por ${brl(v.postado)}. Hoje está ${brl(-v.dif)} mais barato.`,
+    `📅 No dia ${dia} esse produto estava ${brl(v.postado)}. Agora baixou ${brl(-v.dif)}.`,
+    `📅 Quando postei, no dia ${dia}, saía por ${brl(v.postado)}. O preço caiu ${v.pct}% desde então.`,
+  ]);
+  return escolhe([
+    `📅 Postei aqui no dia ${dia} e o preço continua o mesmo.`,
+    `📅 Mesmo preço de quando postei aqui, no dia ${dia}.`,
+  ]);
 }
 
 function cartao(o, postada) {
